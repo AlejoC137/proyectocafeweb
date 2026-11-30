@@ -365,7 +365,7 @@ export async function uploadImageToMediaServer(file, options = {}) {
     });
   } else {
     const dataBase64 = await fileToBase64(file);
-    res = await fetch('/api/media-upload', {
+    res = await fetch('/api/share', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
