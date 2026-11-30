@@ -314,8 +314,23 @@ export async function fetchMediaImages(baseUrl, options = {}) {
   }
 }
 
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo de imagen.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 /**
  * Uploads an image file to the Personal Media Server (`POST ${baseUrl}/api/admin/upload`).
+ * When no client-side API key is configured, routes through `/api/media-upload` so the
+ * server-side `MEDIA_SERVER_API_KEY` stays secret in Vercel.
  * Returns `{ id, mediaUri: 'media://img/<id>', fullUrl, thumbUrl, item }`.
  */
 export async function uploadImageToMediaServer(file, options = {}) {
@@ -330,25 +345,44 @@ export async function uploadImageToMediaServer(file, options = {}) {
     throw new Error('El Personal Media Server está desconectado. Inicia el servidor local e intenta de nuevo.');
   }
 
-  const formData = new FormData();
-  formData.append('files', file);
-  formData.append('folder', options.folder || 'proyectocafe-galeria');
-
-  const headers = {};
   const apiKey =
     options.apiKey ||
     (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MEDIA_SERVER_API_KEY) ||
     (typeof window !== 'undefined' ? window.localStorage?.getItem('media_server_api_key') : '') ||
     '';
-  if (apiKey) {
-    headers['X-API-Key'] = apiKey;
-  }
 
-  const res = await fetch(`${cleanBase}/api/admin/upload`, {
-    method: 'POST',
-    headers,
-    body: formData,
-  });
+  let res;
+  if (apiKey) {
+    const formData = new FormData();
+    formData.append('files', file);
+    formData.append('folder', options.folder || 'proyectocafe-galeria');
+    if (options.subfolder) formData.append('subfolder', options.subfolder);
+
+    res = await fetch(`${cleanBase}/api/admin/upload`, {
+      method: 'POST',
+      headers: { 'X-API-Key': apiKey },
+      body: formData,
+    });
+  } else {
+    const dataBase64 = await fileToBase64(file);
+    res = await fetch('/api/media-upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fileName: file.name || 'image.png',
+        dataBase64,
+        folder: options.folder || 'proyectocafe-galeria',
+        ...(options.subfolder ? { subfolder: options.subfolder } : {}),
+        ...(options.overwrite !== undefined ? { overwrite: options.overwrite } : {}),
+      }),
+    });
+
+    if (res.status === 404) {
+      throw new Error(
+        'Falta X-API-Key para subir imágenes en local. Configura VITE_MEDIA_SERVER_API_KEY o guarda media_server_api_key en localStorage.'
+      );
+    }
+  }
 
   if (!res.ok) {
     let errDetail = `HTTP ${res.status}`;
