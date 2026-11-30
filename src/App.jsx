@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Route, Routes, Navigate } from 'react-router-dom';
+import { Route, Routes, Navigate, useParams, useLocation } from 'react-router-dom';
 import TopNav from './components/ui/top-nav';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import GlobalAuthModal from './components/GlobalAuthModal';
@@ -83,6 +83,16 @@ const PageLoader = () => (
     <div className="text-center text-white text-xl font-SpaceGrotesk font-light">Cargando...</div>
   </div>
 );
+
+/**
+ * Redirige rutas con parámetros preservando el valor del parámetro y la query string,
+ * ya que `<Navigate to="/ruta/:param" />` en React Router v6 no interpola parámetros.
+ */
+function ParamRedirect({ basePath, paramName }) {
+  const params = useParams();
+  const location = useLocation();
+  return <Navigate to={`${basePath}/${params[paramName]}${location.search}`} replace />;
+}
 
 function App() {
   const [isSidebarPinned, setIsSidebarPinned] = useState(() => {
@@ -228,7 +238,7 @@ function App() {
                   <Route path="/AgendaIdeas" element={<AgendaIdeas />} />
                   <Route path="/EventosOffer" element={<EventosOffer />} />
                   <Route path="/evento/:id/:tab?" element={<AgendaFormPage />} />
-                  <Route path="/agendaForm/:id" element={<Navigate to="/evento/:id" replace />} />
+                  <Route path="/agendaForm/:id" element={<ParamRedirect basePath="/evento" paramName="id" />} />
                   <Route path="/inscripcion/:id" element={<InscripcionEvento />} />
 
                   {/* --- PROVEEDORES Y COTIZACIONES --- */}
@@ -242,7 +252,7 @@ function App() {
                   <Route path="/staff-manager" element={<StaffManager />} />
                   <Route path="/staff-detail" element={<StaffDetailView />} />
                   <Route path="/staff-details/:cc" element={<StaffDetailView />} />
-                  <Route path="/staff-manager/:cc" element={<Navigate to="/staff-details/:cc" replace />} />
+                  <Route path="/staff-manager/:cc" element={<ParamRedirect basePath="/staff-details" paramName="cc" />} />
                   <Route path="/staff-manager/:cc/editar-turnos" element={<EditarTurnosView />} />
                   <Route path="/TipsManager" element={<TipsManager />} />
                   <Route path="/staff-manager/tips" element={<Navigate to="/TipsManager" replace />} />
@@ -271,7 +281,7 @@ function App() {
                   <Route path="/receta/:id" element={<RecetaModal />} />
                   <Route path="/item/:id" element={<ItemsModal />} />
                   <Route path="/menu-item/:id" element={<ItemMenuModal />} />
-                  <Route path="/item-menu/:id" element={<Navigate to="/menu-item/:id" replace />} />
+                  <Route path="/item-menu/:id" element={<ParamRedirect basePath="/menu-item" paramName="id" />} />
                   <Route path="/comanda/:id" element={<ComandaModal />} />
                   <Route path="/ProcedimientoModal/:id" element={<ProcedimientoModal />} />
 
