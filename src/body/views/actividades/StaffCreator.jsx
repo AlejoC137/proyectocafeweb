@@ -158,20 +158,6 @@ function StaffCreator() {
     dispatch(getAllFromTable("Staff"));
   }, [dispatch]);
 
-  const handleAdminChange = (e) => {
-    const { checked } = e.target;
-    if (checked) {
-      const password = window.prompt("Ingrese la contraseña de administrador:");
-      if (password === import.meta.env.VITE_ADMIN_PIN) {
-        setFormData(prev => ({ ...prev, isAdmin: true }));
-      } else {
-        alert("Contraseña incorrecta");
-      }
-    } else {
-      setFormData(prev => ({ ...prev, isAdmin: false }));
-    }
-  };
-
   const handleSimpleChange = (e) => {
     const { name, value, type, checked } = e.target;
     const finalValue = type === "checkbox" ? checked : (type === "number" ? (value === "" ? "" : parseFloat(value)) : value);
@@ -417,7 +403,7 @@ function StaffCreator() {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <div className="flex items-center gap-2"><Input type="checkbox" name="Show" checked={formData.Show} onChange={handleSimpleChange} className="h-4 w-4" /><label>Show</label></div>
               <div className="flex items-center gap-2"><Input type="checkbox" name="Contratacion" checked={formData.Contratacion} onChange={handleSimpleChange} className="h-4 w-4" /><label>Contratación Activa</label></div>
-              <div className="flex items-center gap-2"><Input type="checkbox" name="isAdmin" checked={formData.isAdmin} onChange={handleAdminChange} className="h-4 w-4" /><label>Es Administrador</label></div>
+              <div className="flex items-center gap-2"><Input type="checkbox" name="isAdmin" checked={formData.isAdmin} onChange={handleSimpleChange} className="h-4 w-4" /><label>Es Administrador</label></div>
               <div className="flex items-center gap-2">
                 {/* <Input type="checkbox" name="Turno_State" checked={formData.Turno_State} onChange={handleSimpleChange} className="h-4 w-4"/> */}
                 {/* <label>Turno Activo</label> */}
