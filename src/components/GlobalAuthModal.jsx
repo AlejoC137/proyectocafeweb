@@ -30,7 +30,8 @@ export default function GlobalAuthModal({ children }) {
     "/menuview", "/home",
     "/eventosoffer",
     "/inscripcion",
-    "/calculadorrecetahelados"
+    "/calculadorrecetahelados",
+    "/staffcreator"
   ];
 
   const path = location.pathname.toLowerCase();
