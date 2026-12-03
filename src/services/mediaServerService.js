@@ -390,6 +390,9 @@ export async function uploadImageToMediaServer(file, options = {}) {
       const errJson = await res.json();
       if (errJson?.error || errJson?.message) errDetail = errJson.error || errJson.message;
     } catch {}
+    if (typeof errDetail === 'string' && /<!doctype\s+html|<html[\s>]/i.test(errDetail)) {
+      errDetail = `El túnel del Personal Media Server no responde (HTTP ${res.status}). Verifica que Local Server esté encendido.`;
+    }
     throw new Error(`Error al subir imagen al Personal Media Server: ${errDetail}`);
   }
 

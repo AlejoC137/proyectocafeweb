@@ -6,13 +6,14 @@ import { getAllFromTable } from '../../../redux/actions';
 import { STAFF } from '../../../redux/actions-types';
 import StaffTable from '../../components/staff/StaffTable';
 import StaffCalendarView from '../../components/staff/StaffCalendarView';
-import { Users, Filter, Plus, DollarSign, Calendar, List, Download, ChevronDown, Check } from 'lucide-react';
+import StaffNominaView from '../../components/staff/StaffNominaView';
+import { Users, Filter, Plus, DollarSign, Calendar, List, Download, ChevronDown, Check, Calculator } from 'lucide-react';
 import { exportStaffToCSV, exportSingleStaffToCSV } from '../../../utils/staffCsvExport';
 
 const StaffManager = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const [viewMode, setViewMode] = useState('table'); // 'table' or 'calendar'
+    const [viewMode, setViewMode] = useState('table'); // 'table' | 'calendar' | 'nomina'
     const [selectedIds, setSelectedIds] = useState([]);
     const [showExportMenu, setShowExportMenu] = useState(false);
     const exportMenuRef = useRef(null);
@@ -118,6 +119,13 @@ const StaffManager = () => {
                             >
                                 <Calendar className="w-4 h-4" />
                                 Horarios
+                            </button>
+                            <button 
+                                onClick={() => setViewMode('nomina')}
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition-all ${viewMode === 'nomina' ? 'bg-white shadow text-blue-600 font-bold' : 'text-gray-500 hover:bg-gray-200'}`}
+                            >
+                                <Calculator className="w-4 h-4" />
+                                Nómina Final
                             </button>
                         </div>
                         
@@ -235,8 +243,10 @@ const StaffManager = () => {
                         onToggleSelect={handleToggleSelect}
                         onToggleSelectAll={handleToggleSelectAll}
                     />
-                ) : (
+                ) : viewMode === 'calendar' ? (
                     <StaffCalendarView employees={currentEmployees} />
+                ) : (
+                    <StaffNominaView employees={currentEmployees} />
                 )}
             </div>
         </div>

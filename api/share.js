@@ -66,7 +66,12 @@ async function handleMediaUpload(req, res) {
     try {
       payload = JSON.parse(text);
     } catch {
-      payload = { error: text || `HTTP ${upstreamRes.status}` };
+      const looksLikeHtml = /<!doctype\s+html|<html[\s>]/i.test(text);
+      const cfErrorMatch = text.match(/Error\s+(\d{3,4})/i);
+      const errorMsg = looksLikeHtml
+        ? `El túnel del Personal Media Server no responde (HTTP ${upstreamRes.status}${cfErrorMatch ? `, Cloudflare ${cfErrorMatch[1]}` : ""}). Verifica que el servidor local esté encendido.`
+        : text || `HTTP ${upstreamRes.status}`;
+      payload = { error: errorMsg };
     }
 
     return res.status(upstreamRes.status).json(payload);
