@@ -83,27 +83,119 @@ async function handleMediaUpload(req, res) {
   }
 }
 
+const DEFAULT_OG_IMAGE =
+  "https://gmothqjjqvbxshvvlbrq.supabase.co/storage/v1/object/public/assets/banner_social.jpg";
+
+const MEDIA_REF_REGEX =
+  /^(?:media:\/\/|(?:https?:\/\/(?:[a-z0-9-]+\.trycloudflare\.com|localhost:4880|127\.0\.0\.1:4880)\/media\/))(img|thumb)\/([a-f0-9]+)/i;
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function extractMediaId(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  const match = rawUrl.trim().match(MEDIA_REF_REGEX);
+  return match ? match[2] : null;
+}
+
+async function resolveOgImage(supabase, rawBanner) {
+  const trimmed = typeof rawBanner === "string" ? rawBanner.trim() : "";
+  if (!trimmed) {
+    return { url: DEFAULT_OG_IMAGE, type: "image/jpeg" };
+  }
+
+  const mediaId = extractMediaId(trimmed);
+  if (mediaId) {
+    try {
+      const { data: cfg, error: cfgError } = await supabase
+        .from("media_server_config")
+        .select("public_url, online")
+        .eq("id", "default")
+        .single();
+
+      const baseUrl = cfg?.public_url?.trim().replace(/\/+$/, "");
+      if (!cfgError && cfg?.online && baseUrl && baseUrl.startsWith("https://")) {
+        return {
+          url: `${baseUrl}/media/thumb/${mediaId}?w=1200&fmt=jpeg`,
+          type: "image/jpeg",
+        };
+      }
+    } catch (err) {
+      console.warn("No se pudo consultar media_server_config en api/share:", err?.message);
+    }
+    return { url: DEFAULT_OG_IMAGE, type: "image/jpeg" };
+  }
+
+  if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+    return { url: trimmed, type: null };
+  }
+
+  return { url: DEFAULT_OG_IMAGE, type: "image/jpeg" };
+}
+
+function formatEventDate(fecha) {
+  if (!fecha) return "";
+  try {
+    const parsed = new Date(`${fecha}T00:00:00`);
+    if (Number.isNaN(parsed.getTime())) return fecha;
+    return parsed.toLocaleDateString("es-CO", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+  } catch {
+    return fecha;
+  }
+}
+
+function buildOgDescription(evento) {
+  const metaParts = [];
+  const formattedDate = formatEventDate(evento.fecha);
+  if (formattedDate) {
+    metaParts.push(`📅 ${formattedDate}${evento.horaInicio ? ` · ${evento.horaInicio}` : ""}`);
+  }
+  if (evento.valor && String(evento.valor).trim()) {
+    metaParts.push(`🎟️ ${String(evento.valor).trim()}`);
+  }
+
+  const header = metaParts.join(" | ");
+  const body = (evento.decripcion || "").trim() || "Te invitamos a este evento en Proyecto Café.";
+  const combined = header ? `${header} — ${body}` : body;
+
+  if (combined.length <= 220) return combined;
+  return `${combined.slice(0, 217).trimEnd()}...`;
+}
+
 export default async function handler(req, res) {
   if (req.method === "POST") {
     return handleMediaUpload(req, res);
   }
 
-  const { id } = req.query;
+  const { id, from } = req.query;
 
   // Si no hay id, redirige al inicio
   if (!id) {
     return res.redirect(302, "/");
   }
 
+  const targetPath = from === "EventosOffer" ? `/EventosOffer?id=${encodeURIComponent(id)}` : `/inscripcion/${encodeURIComponent(id)}`;
+  const host = req.headers["x-forwarded-host"] || req.headers.host || "proyectocafeweb.vercel.app";
+  const proto = req.headers["x-forwarded-proto"] || "https";
+  const canonicalUrl = `${proto}://${host}${targetPath}`;
+
   // IMPORTANTE: En el entorno Node.js de Vercel, se usa process.env, no import.meta.env
-  // Asegúrate de que estas variables estén configuradas en los Settings de tu proyecto en Vercel
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
     console.warn("Variables de Supabase (VITE_SUPABASE_URL o VITE_SUPABASE_ANON_KEY) no encontradas en el entorno del servidor API. Redirigiendo directo.");
-    // Redirección directa como de costumbre si no está configurado el servidor en Vercel
-    return res.redirect(302, `/inscripcion/${id}`);
+    return res.redirect(302, targetPath);
   }
 
   const supabase = createClient(supabaseUrl, supabaseKey);
@@ -111,75 +203,76 @@ export default async function handler(req, res) {
   try {
     let resolveId = id;
     if (id.length < 36) {
-      const { data: allIds } = await supabase.from("Agenda").select('_id');
-      const match = allIds?.find(e => e._id && e._id.toString().toLowerCase().startsWith(id.toLowerCase()));
+      const { data: allIds } = await supabase.from("Agenda").select("_id");
+      const match = allIds?.find((e) => e._id && e._id.toString().toLowerCase().startsWith(id.toLowerCase()));
       if (match) resolveId = match._id;
     }
 
     if (resolveId.length < 36) {
-       // Si no pudo resolver el ID, redirige directo para que el front-end maneje el NotFound. Esto previene un crash 400 del servidor.
-       return res.redirect(302, `/inscripcion/${id}`);
+      return res.redirect(302, targetPath);
     }
 
     const { data: evento, error } = await supabase
       .from("Agenda")
-      .select("nombreES, bannerIMG, decripcion")
+      .select("nombreES, bannerIMG, decripcion, fecha, horaInicio, valor")
       .eq("_id", resolveId)
       .single();
 
     if (error || !evento) {
-      return res.redirect(302, `/inscripcion/${id}`);
+      return res.redirect(302, targetPath);
     }
 
-    const title = evento.nombreES || "Inscripción de Evento";
-    const description = (evento.decripcion && evento.decripcion.length > 0) ? evento.decripcion : "Te invitamos a este gran evento.";
-    
-    // Si no tiene imagen asignada, usa un logo/imagen vacía.
-    const imageUrl = evento.bannerIMG || "https://proyectocafeweb.vercel.app/android-chrome-512x512.png"; // Usa una imagen genérica real si la tienes
+    const rawTitle = evento.nombreES || "Inscripción de Evento";
+    const rawDescription = buildOgDescription(evento);
+    const { url: rawImageUrl, type: imageMimeType } = await resolveOgImage(supabase, evento.bannerIMG);
 
-    // Construimos la vista para el Robot de WhatsApp
-    const html = `
-      <!DOCTYPE html>
-      <html lang="es">
-      <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>${title}</title>
+    const title = escapeHtml(rawTitle);
+    const description = escapeHtml(rawDescription);
+    const imageUrl = escapeHtml(rawImageUrl);
+    const safeCanonicalUrl = escapeHtml(canonicalUrl);
+    const safeTargetPath = escapeHtml(targetPath);
 
-          <!-- Open Graph / Social Meta Tags -->
-          <meta property="og:title" content="🎟️ ${title}" />
-          <meta property="og:description" content="${description}" />
-          <meta property="og:image" content="${imageUrl}" />
-          <meta property="og:image:secure_url" content="${imageUrl}" />
-          <meta property="og:image:alt" content="Banner del Evento" />
-          <meta property="og:url" content="https://proyectocafeweb.vercel.app/api/share?id=${id}" />
-          <meta property="og:type" content="website" />
-          
-          <!-- Recomienda a WhatsApp/Twitter que muestre una tarjeta grande -->
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:image" content="${imageUrl}" />
-          
-          <!-- Redirección ultra rápida vía JavaScript -->
-          <script>
-            window.location.replace("/inscripcion/${id}");
-          </script>
-      </head>
-      <body style="background-color: #fafafa; font-family: sans-serif; text-align: center; padding-top: 50px;">
-          <p>Cargando información del evento...</p>
-          <a href="/inscripcion/${id}" style="color: #ff6600; text-decoration: none; font-weight: bold;">
-            Haz clic aquí si no eres redirigido automáticamente
-          </a>
-      </body>
-      </html>
-    `;
+    const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title} | Proyecto Café</title>
 
-    res.setHeader("Content-Type", "text/html");
-    // Memoria caché para que el enlace comparta muy rápido y Vercel no sufra
+  <!-- Open Graph / WhatsApp / Facebook -->
+  <meta property="og:site_name" content="Proyecto Café" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="🎟️ ${title}" />
+  <meta property="og:description" content="${description}" />
+  <meta property="og:image" content="${imageUrl}" />
+  <meta property="og:image:secure_url" content="${imageUrl}" />
+  ${imageMimeType ? `<meta property="og:image:type" content="${imageMimeType}" />` : ""}
+  <meta property="og:image:alt" content="${title}" />
+  <meta property="og:url" content="${safeCanonicalUrl}" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="🎟️ ${title}" />
+  <meta name="twitter:description" content="${description}" />
+  <meta name="twitter:image" content="${imageUrl}" />
+
+  <script>
+    window.location.replace(${JSON.stringify(targetPath)});
+  </script>
+</head>
+<body style="background-color: #fafafa; font-family: sans-serif; text-align: center; padding-top: 50px;">
+  <p>Cargando información del evento...</p>
+  <a href="${safeTargetPath}" style="color: #ff6600; text-decoration: none; font-weight: bold;">
+    Haz clic aquí si no eres redirigido automáticamente
+  </a>
+</body>
+</html>`;
+
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
     return res.status(200).send(html);
-
   } catch (err) {
     console.error("Error grave en api/share:", err);
-    return res.redirect(302, `/inscripcion/${id}`);
+    return res.redirect(302, targetPath);
   }
 }

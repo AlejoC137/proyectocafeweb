@@ -9,6 +9,33 @@
             "destination": "/api/well-known/$1"
         },
         {
+            "source": "/inscripcion/:id",
+            "has": [
+                {
+                    "type": "header",
+                    "key": "user-agent",
+                    "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|Embedly|SkypeUriPreview|Applebot|Googlebot|bingbot).*"
+                }
+            ],
+            "destination": "/api/share?id=:id&from=inscripcion"
+        },
+        {
+            "source": "/EventosOffer",
+            "has": [
+                {
+                    "type": "query",
+                    "key": "id",
+                    "value": "(?<id>.+)"
+                },
+                {
+                    "type": "header",
+                    "key": "user-agent",
+                    "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|Embedly|SkypeUriPreview|Applebot|Googlebot|bingbot).*"
+                }
+            ],
+            "destination": "/api/share?id=:id&from=EventosOffer"
+        },
+        {
             "source": "/(.*)",
             "destination": "/"
         }

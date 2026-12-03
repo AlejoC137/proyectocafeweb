@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Calendar, Info, User, UserCheck, Instagram } from "lucide-react";
+import { Calendar, Info, User, UserCheck, Instagram, Share2, Check } from "lucide-react";
 import supabase from "@/config/supabaseClient";
 import PageLayout from "@/components/ui/page-layout";
 import { AGENDA, USER_PREFERENCES } from "@/redux/actions-types";
@@ -29,6 +29,15 @@ function InscripcionEvento() {
   const [realId, setRealId] = useState(id);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [loggedUser, setLoggedUser] = useState(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyShareLink = () => {
+    const shortId = (realId || id || "").slice(0, 8);
+    const shareUrl = `${window.location.origin}/inscripcion/${shortId}`;
+    navigator.clipboard?.writeText(shareUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   // Form state
   const [formData, setFormData] = useState({
@@ -445,9 +454,20 @@ function InscripcionEvento() {
                   <Calendar size={24} className="flex-shrink-0" />
                   <CardTitle className="text-2xl md:text-3xl">{evento.nombreES}</CardTitle>
                 </div>
-                <CardDescription className="text-white/90 text-sm md:text-base flex-shrink-0 md:text-right m-0">
-                  {evento.fecha ? new Date(evento.fecha + 'T00:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) : evento.fecha} | {evento.horaInicio} - {evento.horaFinal}
-                </CardDescription>
+                <div className="flex items-center justify-between md:justify-end gap-2 flex-shrink-0">
+                  <CardDescription className="text-white/90 text-sm md:text-base m-0">
+                    {evento.fecha ? new Date(evento.fecha + 'T00:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) : evento.fecha} | {evento.horaInicio} - {evento.horaFinal}
+                  </CardDescription>
+                  <button
+                    type="button"
+                    onClick={handleCopyShareLink}
+                    title="Copiar link para WhatsApp"
+                    className="inline-flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors flex-shrink-0"
+                  >
+                    {copiedLink ? <Check size={14} /> : <Share2 size={14} />}
+                    <span>{copiedLink ? "Copiado" : "Compartir"}</span>
+                  </button>
+                </div>
               </CardHeader>
 
               {/* Redes Sociales en Móvil */}
