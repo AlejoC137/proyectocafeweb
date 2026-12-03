@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import supabase from '../config/supabaseClient';
 import { getAudioDuration } from '../utils/radioHelpers';
+import { parseAudioFileMetadata } from '../utils/radioMetadataParser';
 import { extractYoutubeId, extractPlaylistId, getYoutubeThumbnail, DEFAULT_YOUTUBE_PLAYLIST } from '../utils/youtubeHelpers';
 import {
   discoverMediaServer,
@@ -493,21 +494,30 @@ export function useRadioData(
 
     for (let idx = 0; idx < files.length; idx++) {
       const file = files[idx];
-      const durSec = await getAudioDuration(file);
-      const objectUrl = URL.createObjectURL(file);
+      let meta = null;
+      try {
+        meta = await parseAudioFileMetadata(file);
+      } catch {
+        meta = null;
+      }
+      const durSec = meta?.duration || (await getAudioDuration(file));
+      const objectUrl = meta?.objectUrl || URL.createObjectURL(file);
+      const localCover = meta?.cover || '';
 
       processedTracks.push({
         id: `local-${Date.now()}-${idx}`,
-        title: file.name.replace(/\.[^/.]+$/, ''),
-        artist: 'Archivo Local (Tu PC)',
+        title: meta?.title || file.name.replace(/\.[^/.]+$/, ''),
+        artist: meta?.artist || 'Archivo Local (Tu PC)',
+        album: meta?.album || 'Archivos Locales',
         url: objectUrl,
         streamUrl: objectUrl,
         duration: durSec,
         isLocalFile: true,
         isLiveStream: false,
         fileName: file.name,
-        cover: '',
-        coverUrl: '',
+        hasCover: Boolean(localCover),
+        cover: localCover,
+        coverUrl: localCover,
       });
     }
 

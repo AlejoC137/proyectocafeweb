@@ -141,10 +141,16 @@ export function buildStreamUrl(baseUrl, track) {
  * Builds the canonical cover URL for a track using a given baseUrl.
  */
 export function buildCoverUrl(baseUrl, track) {
-  if (baseUrl && track?.id) {
+  if (!track) return '';
+  if (track.hasCover === false) return '';
+  const explicitCover = track.coverUrl || track.cover || '';
+  if (track.hasCover === undefined && 'coverUrl' in track && !explicitCover) {
+    return '';
+  }
+  if (baseUrl && track.id) {
     return `${baseUrl}/media/audio/${encodeURIComponent(track.id)}/cover`;
   }
-  return resolveServerPath(baseUrl, track?.coverUrl || track?.cover || '');
+  return resolveServerPath(baseUrl, explicitCover);
 }
 
 /**
@@ -424,7 +430,10 @@ export async function uploadImageToMediaServer(file, options = {}) {
 export function normalizeTrack(raw, baseUrl, index = 0) {
   const id = raw?.id != null ? String(raw.id) : `track-${index}`;
   const streamUrl = resolveServerPath(baseUrl, raw?.streamUrl) || (baseUrl ? `${baseUrl}/media/audio/${encodeURIComponent(id)}` : '');
-  const coverUrl = resolveServerPath(baseUrl, raw?.coverUrl) || (baseUrl ? `${baseUrl}/media/audio/${encodeURIComponent(id)}/cover` : '');
+  const hasCover = raw?.hasCover !== undefined ? Boolean(raw.hasCover) : Boolean(raw?.coverUrl);
+  const coverUrl = hasCover
+    ? (resolveServerPath(baseUrl, raw?.coverUrl) || (baseUrl ? `${baseUrl}/media/audio/${encodeURIComponent(id)}/cover` : ''))
+    : '';
 
   return {
     id,
@@ -437,6 +446,7 @@ export function normalizeTrack(raw, baseUrl, index = 0) {
     fileName: raw?.fileName || '',
     sizeBytes: Number(raw?.sizeBytes) || 0,
     sizeFormatted: raw?.sizeFormatted || '',
+    hasCover,
     coverUrl,
     streamUrl,
     // Compatibility aliases for player components
@@ -541,10 +551,12 @@ export function normalizeCatalogResponse(data, baseUrl) {
         albumTracks = tracksByAlbumKey.get(key) || [];
       }
 
+      const firstTrackWithCover = albumTracks.find((t) => Boolean(t.coverUrl));
       const coverUrl =
         resolveServerPath(baseUrl, alb.coverUrl) ||
-        albumTracks[0]?.coverUrl ||
+        firstTrackWithCover?.coverUrl ||
         '';
+      const hasCover = alb.hasCover !== undefined ? Boolean(alb.hasCover) : Boolean(coverUrl);
 
       const totalDuration =
         Number(alb.totalDuration) ||
@@ -554,6 +566,7 @@ export function normalizeCatalogResponse(data, baseUrl) {
         name: albumName,
         album: albumName,
         artist: alb.artist || albumTracks[0]?.artist || 'Varios Artistas',
+        hasCover,
         coverUrl,
         cover: coverUrl,
         trackCount: Number(alb.trackCount) || albumTracks.length,
@@ -565,12 +578,14 @@ export function normalizeCatalogResponse(data, baseUrl) {
     // Fallback: group tracks client-side if server returned flat mode
     albums = Array.from(tracksByAlbumKey.entries()).map(([, groupTracks]) => {
       const first = groupTracks[0];
+      const firstCover = groupTracks.find((t) => Boolean(t.coverUrl))?.coverUrl || '';
       return {
         name: first.album || 'Sencillos',
         album: first.album || 'Sencillos',
         artist: first.artist || 'Varios Artistas',
-        coverUrl: first.coverUrl || '',
-        cover: first.coverUrl || '',
+        hasCover: Boolean(firstCover),
+        coverUrl: firstCover,
+        cover: firstCover,
         trackCount: groupTracks.length,
         totalDuration: groupTracks.reduce((acc, t) => acc + (Number(t.duration) || 0), 0),
         tracks: groupTracks,
@@ -609,10 +624,11 @@ export function rebaseCatalogUrls(tracks, albums, newBaseUrl) {
   const nextTracks = (tracks || []).map(rebaseTrack);
   const nextAlbums = (albums || []).map((alb) => {
     const nextAlbTracks = (alb.tracks || []).map(rebaseTrack);
-    const firstTrackCover = nextAlbTracks[0]?.coverUrl || '';
-    const coverUrl = firstTrackCover || resolveServerPath(cleanBase, alb.coverUrl);
+    const firstTrackCover = nextAlbTracks.find((t) => Boolean(t.coverUrl))?.coverUrl || '';
+    const coverUrl = firstTrackCover || (alb.hasCover === false ? '' : resolveServerPath(cleanBase, alb.coverUrl));
     return {
       ...alb,
+      hasCover: Boolean(coverUrl),
       coverUrl,
       cover: coverUrl,
       tracks: nextAlbTracks,
