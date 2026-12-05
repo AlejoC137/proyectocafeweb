@@ -66,4 +66,27 @@ Copy `.env.example` and fill in:
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
 OPENAI_API_KEY=
+GEMINI_API_KEY=
 ```
+
+## Commerce agent decision record
+
+- **Reference:** `C:\Users\Alejandro\Desktop\REA\commerce-agents-main` (Node.js ESM port into `api/commerce/`)
+- **Roles:** Both `shopping-agent` (customer storefront) and `merchant-agent` (staff back-office portal)
+- **Engine / Client:** Google Gemini API (`GEMINI_API_KEY` / `GOOGLE_API_KEY`) via `GeminiMessagesAdapter` (`api/commerce/common/geminiClient.js`) and Vercel serverless SSE routes (`api/shopping-chat.js`, `api/merchant-chat.js`, `api/merchant-change.js`), model `gemini-2.5-flash`
+- **Identity & Context:** `X-Session-Id` header; guest principal for shopping, staff operator for merchant (TODO: bind Supabase Auth / Staff CC); timezone `America/Bogota`; currency `COP`
+- **Sessions:** In-memory `SessionStore` with versioned compare-and-set (TODO: persist in Supabase `commerce_sessions` table for multi-instance Vercel)
+- **Posture & UI:** Single store (`Proyecto Café`), `components` renderer mode in `src/components/commerce/` (Tailwind + shadcn/ui)
+- **Shopping Backend (`ProyectoCafeStorefrontBackend`):**
+  - Live: `search_products`, `get_product_details` (Supabase `Menu`)
+  - Session-backed: `get_cart`, `add_to_cart`, `update_cart_item`, `remove_from_cart` (`checkout` handoff stubbed with TODO for `Comanda`/Rappi)
+  - Stubs: `get_orders`, `get_order`, `search_policies` (returning unavailable with TODOs)
+- **Merchant Backend (`ProyectoCafeMerchantBackend`):**
+  - Live reads: `get_business_snapshot`, `query_metrics` (`Ventas`, `Compras`), `search_listings`, `get_listing`, `get_pricing_context` (`Menu`, `Recetas`), `get_inventory_alerts` (derived from `ItemsAlmacen`)
+  - Live staged writes: `stage_inventory_action`, `stage_listing_update`, `stage_price_update`, `apply_change` (`ItemsAlmacen`, `Menu`)
+  - Stubs: `get_order_issues` (empty list + `note`), `stage_promotion`, `stage_campaign` (`ChangeNotApplicable` until v2)
+- **Merchant Approval:** `require_host_approval: true`, `approval_surface: "Portal approval button (Approve / Discard)"`, guardrails on max price delta (20%), max restock (500), and protected fields (`_id`, `currency`)
+- **v1 Skills Index:**
+  - Shopping indexed: `search-discovery`, `purchase-research` | `_staged`: `planning-goals`, `customer-care`, `memory-personalization`
+  - Merchant indexed: `performance-insights`, `inventory-operations` | `_staged`: `catalog-listings`, `pricing-promotions`, `marketing-campaigns`
+- **Lexicon & Domain Notes:** Spanish + English café vocabulary (`menú`, `café`, `bebida`, `postre`, `inventario`, `stock`, `ventas`, `margen`, `receta`); `domain_search_notes`: filter by `SUB_GRUPO` / `GRUPO` in `Menu` and `COP` prices.
