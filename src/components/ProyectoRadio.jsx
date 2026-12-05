@@ -888,22 +888,22 @@ export default function ProyectoRadio() {
         allowAdminNav={false}
       />
 
-      {/* LAYOUT PRINCIPAL COMPACTO Y ADAPTATIVO */}
-      <div className="relative z-10 px-3 lg:px-5 pb-6 mx-auto w-full" style={{ maxWidth: '1720px' }}>
+      {/* LAYOUT PRINCIPAL EQUILIBRADO EN 3 COLUMNAS VERTICALES */}
+      <div className="relative z-10 px-3 lg:px-5 pb-6 mx-auto w-full" style={{ maxWidth: '1600px' }}>
         {/* MOBILE TABS SWITCHER COMPACTO */}
-        <div className="lg:hidden flex border-[2.5px] border-black bg-cream-bg shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] mb-3 rounded-none overflow-hidden">
+        <div className="lg:hidden flex border-[2.5px] border-black dark:border-slate-700 bg-cream-bg dark:bg-[#161722] shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] mb-3 rounded-none overflow-hidden">
           <button
             onClick={() => setMobileTab('agenda')}
-            className={`flex-1 py-2 px-2 font-black uppercase text-xs border-r-[2.5px] border-black transition-colors ${
-              mobileTab === 'agenda' ? 'bg-black text-white' : 'hover:bg-black/5'
+            className={`flex-1 py-2 px-2 font-black uppercase text-xs border-r-[2.5px] border-black dark:border-slate-700 transition-colors ${
+              mobileTab === 'agenda' ? 'bg-black text-white dark:bg-[#1DB954] dark:text-black' : 'hover:bg-black/5 dark:hover:bg-white/5'
             }`}
           >
-            Agenda
+            Eventos
           </button>
           <button
             onClick={() => setMobileTab('player')}
-            className={`flex-1 py-2 px-2 font-black uppercase text-xs border-r-[2.5px] border-black transition-colors ${
-              mobileTab === 'player' ? 'bg-black text-white' : 'hover:bg-black/5'
+            className={`flex-1 py-2 px-2 font-black uppercase text-xs border-r-[2.5px] border-black dark:border-slate-700 transition-colors ${
+              mobileTab === 'player' ? 'bg-black text-white dark:bg-[#1DB954] dark:text-black' : 'hover:bg-black/5 dark:hover:bg-white/5'
             }`}
           >
             Radio
@@ -911,22 +911,22 @@ export default function ProyectoRadio() {
           <button
             onClick={() => setMobileTab('menu')}
             className={`flex-1 py-2 px-2 font-black uppercase text-xs transition-colors ${
-              mobileTab === 'menu' ? 'bg-black text-white' : 'hover:bg-black/5'
+              mobileTab === 'menu' ? 'bg-black text-white dark:bg-[#1DB954] dark:text-black' : 'hover:bg-black/5 dark:hover:bg-white/5'
             }`}
           >
             Menú
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-start">
-          <div className={`${mobileTab === 'agenda' ? 'block' : 'hidden'} lg:block lg:col-span-3`}>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 lg:gap-4 items-stretch">
+          <div className={`${mobileTab === 'agenda' ? 'flex' : 'hidden'} lg:flex flex-col min-w-0`}>
             <AgendaColumn {...cafeData} />
           </div>
 
           <div
-            className={`flex-col gap-2.5 ${
+            className={`flex-col gap-2.5 min-w-0 ${
               mobileTab === 'player' ? 'flex' : 'hidden'
-            } lg:flex lg:col-span-6`}
+            } lg:flex`}
           >
             {needsAutoplayUnlock && !isPlaying && radioData.mediaServerStatus === 'online' && (
               <button
@@ -995,7 +995,7 @@ export default function ProyectoRadio() {
             />
           </div>
 
-          <div className={`${mobileTab === 'menu' ? 'block' : 'hidden'} lg:block lg:col-span-3`}>
+          <div className={`${mobileTab === 'menu' ? 'flex' : 'hidden'} lg:flex flex-col min-w-0`}>
             <RadioMenuDelDia todaysLunch={cafeData.todaysLunch} />
           </div>
         </div>

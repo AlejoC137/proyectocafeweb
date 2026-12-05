@@ -601,7 +601,7 @@ export default function PlayerCenter({
                         ) : (
                           <Radio className={`w-3.5 h-3.5 ${isCabinaSync ? 'animate-pulse text-white' : 'text-red-400'}`} />
                         )}
-                        <span className="hidden sm:inline">
+                        <span className="hidden xl:inline">
                           {isSetlistLocked ? 'Setlist Cabina' : isCabinaSync ? 'Cabina ON' : 'Cabina'}
                         </span>
                       </button>
@@ -617,7 +617,7 @@ export default function PlayerCenter({
                       }`}
                     >
                       <ListMusic className="w-3.5 h-3.5 text-[#1DB954]" />
-                      <span className="hidden sm:inline">Cola</span>
+                      <span className="hidden xl:inline">Cola</span>
                       <span className="bg-black/60 text-yellow-300 px-1 text-[9px] font-mono rounded-sm">
                         {queueWindow?.allInQueue?.length || 0}
                       </span>

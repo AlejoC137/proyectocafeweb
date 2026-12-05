@@ -46,26 +46,24 @@ export default function RadioMenuDelDia({ todaysLunch }) {
     }
   }, [effectiveLunch]);
 
-  // Escalado responsivo dinámico usando ResizeObserver
+  // Escalado responsivo dinámico usando ResizeObserver (con tope de altura equilibrado para 3 columnas)
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
-    const updateScale = () => {
-      const width = el.clientWidth;
-      if (width > 0) {
-        setScale(width / 650);
-      }
+    const MAX_POSTER_HEIGHT = 680;
+    const calcScale = (width) => {
+      if (width <= 0) return;
+      const byWidth = width / 650;
+      const byHeight = MAX_POSTER_HEIGHT / 1200;
+      setScale(Math.min(byWidth, byHeight));
     };
 
-    updateScale();
+    calcScale(el.clientWidth);
 
     const observer = new ResizeObserver((entries) => {
       for (let entry of entries) {
-        const width = entry.contentRect.width;
-        if (width > 0) {
-          setScale(width / 650);
-        }
+        calcScale(entry.contentRect.width);
       }
     });
 
@@ -174,7 +172,7 @@ export default function RadioMenuDelDia({ todaysLunch }) {
   const opcion2Data = parsedLunch ? (parsedLunch.proteina_opcion_2 || parsedLunch["Opción 2"]) : null;
 
   return (
-    <div className={`w-full flex-col flex border-[2.5px] ${borderColor} bg-white dark:bg-[#161722] text-black dark:text-white rounded-none shadow-[3px_3px_0px_0px_rgba(31,41,55,1)] dark:shadow-[3px_3px_0px_0px_rgba(239,68,68,0.4)] transition-colors`}>
+    <div className={`w-full h-full flex-1 flex-col flex border-[2.5px] ${borderColor} bg-white dark:bg-[#161722] text-black dark:text-white rounded-none shadow-[3px_3px_0px_0px_rgba(31,41,55,1)] dark:shadow-[3px_3px_0px_0px_rgba(239,68,68,0.4)] transition-colors`}>
 
       {/* Header Compacto */}
       <div className={`px-3 py-1.5 border-b-[2.5px] ${borderColor} bg-white dark:bg-[#1e1f2e] flex items-center justify-between overflow-hidden gap-2`}>
@@ -205,27 +203,33 @@ export default function RadioMenuDelDia({ todaysLunch }) {
       {/* Contenedor del Afiche Responsivo */}
       <div
         ref={containerRef}
-        className="w-full relative overflow-hidden bg-[#fff5e1] dark:bg-[#0d0e15] flex flex-col justify-start"
+        className="w-full flex-1 relative overflow-hidden bg-[#fff5e1] dark:bg-[#0d0e15] flex items-center justify-center"
         style={{
-          height: parsedLunch ? `${1200 * scale}px` : 'auto',
           minHeight: parsedLunch ? `${1200 * scale}px` : '320px',
         }}
       >
         {parsedLunch ? (
           <div
-            ref={posterRef}
-            className="absolute top-0 left-0 overflow-hidden select-none text-left pointer-events-none"
+            className="relative overflow-hidden shrink-0"
             style={{
-              width: '650px',
-              height: '1200px',
-              transform: `scale(${scale})`,
-              transformOrigin: 'top left',
-              backgroundImage: `url('${almuerzoBg}')`,
-              backgroundSize: '100% 100%',
-              backgroundPosition: 'center',
-              backgroundRepeat: 'no-repeat',
+              width: `${650 * scale}px`,
+              height: `${1200 * scale}px`,
             }}
           >
+            <div
+              ref={posterRef}
+              className="absolute top-0 left-0 overflow-hidden select-none text-left pointer-events-none"
+              style={{
+                width: '650px',
+                height: '1200px',
+                transform: `scale(${scale})`,
+                transformOrigin: 'top left',
+                backgroundImage: `url('${almuerzoBg}')`,
+                backgroundSize: '100% 100%',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'no-repeat',
+              }}
+            >
             {/* Header: DÍA y Info */}
             <div className="absolute top-[15px] right-[75px] text-right max-w-[400px]">
               <h1 className="font-LilitaOne text-[90px] text-[#1f2937] leading-none mb-4 uppercase">
@@ -281,6 +285,7 @@ export default function RadioMenuDelDia({ todaysLunch }) {
 
             {/* Bebida */}
             {renderSection([parsedLunch.bebida], "900px")}
+            </div>
           </div>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-black/50 dark:text-white/50 min-h-[300px]">

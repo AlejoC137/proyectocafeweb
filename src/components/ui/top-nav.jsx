@@ -219,6 +219,24 @@ const MENU_SECTIONS = [
   }
 ];
 
+export const shouldHideNavDropdown = (pathname = "", currentStaff = null) => {
+  const path = pathname.toLowerCase();
+  // En la vista de inscripción de evento el menú desplegable siempre está desactivado
+  if (path === "/inscripcion" || path.startsWith('/inscripcion/')) {
+    return true;
+  }
+  // En el resto de páginas públicas de clientes y radio, se oculta solo para usuarios anónimos
+  return !currentStaff && (
+    path === "/menuview" ||
+    path === "/eventosoffer" ||
+    path === "/userportal" ||
+    path === "/radio" ||
+    path === "/proyectoradio" ||
+    path.startsWith('/evento/') ||
+    path.startsWith('/agendaform/')
+  );
+};
+
 export default function TopNav({
   isSidebarPinned: propPinned,
   setIsSidebarPinned: propSetPinned,
@@ -320,18 +338,7 @@ export default function TopNav({
     return cleanPath ? cleanPath.charAt(0) + cleanPath.slice(1).toLowerCase() : "Proyecto Café";
   };
 
-  const path = location.pathname.toLowerCase();
-  // El menú siempre está disponible para el staff; para usuarios anónimos se oculta en páginas públicas de clientes y radio
-  const hideDropdown = !currentStaff && (
-    path === "/menuview" ||
-    path === "/eventosoffer" ||
-    path === "/userportal" ||
-    path === "/radio" ||
-    path === "/proyectoradio" ||
-    path.startsWith('/evento/') ||
-    path.startsWith('/agendaform/') ||
-    path.startsWith('/inscripcion/')
-  );
+  const hideDropdown = shouldHideNavDropdown(location.pathname, currentStaff);
 
   // Filtrado reactivo por término de búsqueda en español e inglés
   const filteredSections = useMemo(() => {

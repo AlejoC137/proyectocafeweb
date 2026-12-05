@@ -47,9 +47,9 @@ export default function SourceTabs({
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col gap-2">
-      {/* TABS DE FUENTE COMPACTOS HORIZONTALES ESTILO SPOTIFY PILLS */}
-      <div className="flex flex-col border-[2.5px] border-black dark:border-slate-700 bg-white dark:bg-[#161722] shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.06)] rounded-none w-full transition-colors overflow-hidden">
+    <div className="flex flex-col gap-2 flex-1">
+      {/* TABS DE FUENTE COMPACTOS HORIZONTALES */}
+      <div className="flex flex-col border-[2.5px] border-black dark:border-slate-700 bg-white dark:bg-[#161722] shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.06)] rounded-none w-full transition-colors overflow-hidden shrink-0">
         {isConsoleLocked && (
           <div className="w-full bg-red-600 text-white px-2.5 py-1 text-center font-black uppercase text-[10px] tracking-widest flex items-center justify-center gap-1.5 border-b-[2px] border-black">
             <Lock className="w-3 h-3 stroke-[3]" />
@@ -58,9 +58,9 @@ export default function SourceTabs({
         )}
         <div className="flex w-full">
           {[
-            { id: 'supabase', icon: <Disc className="w-3.5 h-3.5" />, label: 'Biblioteca / Álbumes' },
-            { id: 'live', icon: <Globe className="w-3.5 h-3.5" />, label: 'Radios del Mundo' },
-            { id: 'youtube', icon: <Youtube className="w-3.5 h-3.5 text-red-500" />, label: 'YouTube' },
+            { id: 'supabase', icon: <Disc className="w-3.5 h-3.5 shrink-0" />, label: 'Biblioteca' },
+            { id: 'live', icon: <Globe className="w-3.5 h-3.5 shrink-0" />, label: 'Radios' },
+            { id: 'youtube', icon: <Youtube className="w-3.5 h-3.5 text-red-500 shrink-0" />, label: 'YouTube' },
           ].map(tab => {
             const isCurrent = activeTab === tab.id;
             const isLockedOut = isConsoleLocked && !isCurrent;
@@ -73,7 +73,7 @@ export default function SourceTabs({
                 }}
                 disabled={isLockedOut}
                 title={isLockedOut ? "Consola bloqueada por Cabina Central" : `Modo ${tab.label}`}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 font-black uppercase tracking-wider text-[11px] transition-all border-r-[2px] last:border-r-0 border-black dark:border-slate-700 rounded-none relative ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-1.5 font-black uppercase tracking-wider text-[11px] transition-all border-r-[2px] last:border-r-0 border-black dark:border-slate-700 rounded-none relative min-w-0 ${
                   isCurrent
                     ? 'bg-black text-white dark:bg-[#1DB954] dark:text-black font-black'
                     : isLockedOut
@@ -91,7 +91,7 @@ export default function SourceTabs({
       </div>
 
       {/* CONTENIDO DEL TAB */}
-      <div className="border-[2.5px] border-black dark:border-slate-700 bg-white dark:bg-[#161722] shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.06)] rounded-none transition-colors">
+      <div className="flex-1 flex flex-col border-[2.5px] border-black dark:border-slate-700 bg-white dark:bg-[#161722] shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.06)] rounded-none transition-colors">
         {/* TAB: BIBLIOTECA / PERSONAL MEDIA SERVER */}
         {activeTab === 'supabase' && (
           <RadioStationSelector

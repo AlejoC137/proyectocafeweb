@@ -233,20 +233,20 @@ export default function RadioStationSelector({
   }
 
   return (
-    <div className="p-2.5 sm:p-3 bg-white dark:bg-[#12131C] text-black dark:text-white transition-colors">
+    <div className="p-2.5 sm:p-3 bg-white dark:bg-[#12131C] text-black dark:text-white transition-colors flex-1 flex flex-col">
       {/* BARRA SUPERIOR INTEGRADA: TABS COMPACTOS + BUSCADOR RÁPIDO + REFRESH */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-2.5">
-        <div className="flex items-center gap-1.5 flex-1">
+      <div className="flex flex-col gap-2 mb-2.5">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={() => setSelectorTab('albums')}
-            className={`flex-1 py-1.5 px-2 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 border-[2px] border-black dark:border-slate-700 transition ${
+            className={`flex-1 py-1.5 px-2 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 border-[2px] border-black dark:border-slate-700 transition min-w-0 ${
               selectorTab === 'albums'
                 ? 'bg-black text-white dark:bg-[#1DB954] dark:text-black dark:border-[#1DB954]'
                 : 'bg-white dark:bg-[#181926] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800'
             }`}
           >
             <Disc
-              className={`w-3 h-3 ${
+              className={`w-3 h-3 shrink-0 ${
                 selectorTab === 'albums' ? 'text-amber-400 dark:text-black' : 'text-amber-500'
               }`}
             />
@@ -258,14 +258,14 @@ export default function RadioStationSelector({
               setSelectorTab('queue');
               setSelectedAlbumName(null);
             }}
-            className={`flex-1 py-1.5 px-2 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 border-[2px] border-black dark:border-slate-700 transition ${
+            className={`flex-1 py-1.5 px-2 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 border-[2px] border-black dark:border-slate-700 transition min-w-0 ${
               selectorTab === 'queue'
                 ? 'bg-black text-white dark:bg-[#1DB954] dark:text-black dark:border-[#1DB954]'
                 : 'bg-white dark:bg-[#181926] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800'
             }`}
           >
             <Radio
-              className={`w-3 h-3 ${
+              className={`w-3 h-3 shrink-0 ${
                 selectorTab === 'queue' ? 'text-[#1DB954] dark:text-black' : 'text-[#1DB954]'
               }`}
             />
@@ -284,14 +284,14 @@ export default function RadioStationSelector({
         </div>
 
         {/* Buscador rápido en vivo */}
-        <div className="relative flex-1 sm:max-w-[210px]">
+        <div className="relative w-full">
           <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={selectorTab === 'albums' ? 'Buscar álbum o pista...' : 'Filtrar pistas...'}
-            className="w-full pl-8 pr-6 py-1 border-[2px] border-black dark:border-slate-700 bg-cream-bg dark:bg-[#0d0e15] text-black dark:text-white text-[11px] font-bold placeholder-gray-400 outline-none focus:border-[#1DB954]"
+            className="w-full pl-8 pr-6 py-1.5 border-[2px] border-black dark:border-slate-700 bg-cream-bg dark:bg-[#0d0e15] text-black dark:text-white text-[11px] font-bold placeholder-gray-400 outline-none focus:border-[#1DB954]"
           />
           {searchQuery && (
             <button
@@ -551,10 +551,10 @@ export default function RadioStationSelector({
             </div>
           ) : albumDisplayMode !== 'list' ? (
             <div
-              className={`grid gap-2 max-h-[380px] overflow-y-auto custom-scrollbar pr-0.5 ${
+              className={`grid gap-2 max-h-[450px] overflow-y-auto custom-scrollbar pr-0.5 ${
                 albumDisplayMode === 'compact'
-                  ? 'grid-cols-[repeat(auto-fill,minmax(92px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(104px,1fr))]'
-                  : 'grid-cols-[repeat(auto-fill,minmax(125px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]'
+                  ? 'grid-cols-[repeat(auto-fill,minmax(92px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(100px,1fr))]'
+                  : 'grid-cols-[repeat(auto-fill,minmax(125px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(135px,1fr))]'
               }`}
             >
               {filteredAlbums.map((album) => {

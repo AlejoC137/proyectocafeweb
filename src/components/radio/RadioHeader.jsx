@@ -31,7 +31,7 @@ export default function RadioHeader({
   };
 
   return (
-    <div className="relative z-20 w-full px-3 lg:px-5 py-2 flex items-center justify-between gap-2.5 border-b border-black/10 dark:border-white/10 mb-2.5" style={{ maxWidth: '1720px', margin: '0 auto' }}>
+    <div className="relative z-20 w-full px-3 lg:px-5 py-2 flex items-center justify-between gap-2.5 border-b border-black/10 dark:border-white/10 mb-2.5" style={{ maxWidth: '1600px', margin: '0 auto' }}>
       
       {/* IZQUIERDA: Logo + título compacto */}
       <div className="flex items-center gap-2.5 min-w-0 flex-1">

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Route, Routes, Navigate, useParams, useLocation } from 'react-router-dom';
-import TopNav from './components/ui/top-nav';
+import { useSelector } from 'react-redux';
+import TopNav, { shouldHideNavDropdown } from './components/ui/top-nav';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import GlobalAuthModal from './components/GlobalAuthModal';
 import supabase from './config/supabaseClient';
@@ -95,6 +96,10 @@ function ParamRedirect({ basePath, paramName }) {
 }
 
 function App() {
+  const location = useLocation();
+  const currentStaff = useSelector((state) => state.currentStaff);
+  const hideDropdown = shouldHideNavDropdown(location.pathname, currentStaff);
+
   const [isSidebarPinned, setIsSidebarPinned] = useState(() => {
     try {
       const saved = localStorage.getItem('pc_sidebar_pinned');
@@ -167,7 +172,7 @@ function App() {
           />
           <ErrorBoundary section="Aplicación">
             <Suspense fallback={<PageLoader />}>
-              <div className={`flex-1 flex flex-col pt-14 transition-all duration-200 ${isSidebarPinned && isSidebarOpen ? 'md:pl-80' : ''}`}>
+              <div className={`flex-1 flex flex-col pt-14 transition-all duration-200 ${!hideDropdown && isSidebarPinned && isSidebarOpen ? 'md:pl-80' : ''}`}>
                 <Routes>
                   {/* --- CAFÉ, MENÚ & CLIENTES --- */}
                   <Route path="/" element={<StaffPortal />} />
