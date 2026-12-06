@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { handleCommerceRequest } from "./_commerce/handlers.js";
 
 export const config = {
   api: {
@@ -173,6 +174,10 @@ function buildOgDescription(evento) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.commerce) {
+    return handleCommerceRequest(req, res);
+  }
+
   if (req.method === "POST") {
     return handleMediaUpload(req, res);
   }

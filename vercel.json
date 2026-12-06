@@ -1,6 +1,18 @@
 {
     "rewrites": [
         {
+            "source": "/api/shopping-chat",
+            "destination": "/api/share?commerce=shopping-chat"
+        },
+        {
+            "source": "/api/merchant-chat",
+            "destination": "/api/share?commerce=merchant-chat"
+        },
+        {
+            "source": "/api/merchant-change",
+            "destination": "/api/share?commerce=merchant-change"
+        },
+        {
             "source": "/api/(.*)",
             "destination": "/api/$1"
         },
