@@ -120,6 +120,7 @@ export default function RadioManager() {
   const [isRecovering, setIsRecovering] = useState(false);
 
   const audioRef = useRef(null);
+  const userPausedRef = useRef(false);
   const recoveryAttemptRef = useRef('');
   const hasAttemptedAutoplayRef = useRef(false);
   const [needsAutoplayUnlock, setNeedsAutoplayUnlock] = useState(false);
@@ -523,6 +524,8 @@ export default function RadioManager() {
   const playTrack = useCallback(
     (track) => {
       if (!track) return;
+      userPausedRef.current = false;
+      setNeedsAutoplayUnlock(false);
       recoveryAttemptRef.current = '';
       setActiveYoutube(null);
 
@@ -563,12 +566,16 @@ export default function RadioManager() {
     }
 
     if (isPlaying) {
+      userPausedRef.current = true;
+      setNeedsAutoplayUnlock(false);
       audio.pause();
       setIsPlaying(false);
       if (broadcastSetlistActive) {
         broadcastStop();
       }
     } else {
+      userPausedRef.current = false;
+      setNeedsAutoplayUnlock(false);
       audio.volume = isMuted ? 0 : volume;
       audio
         .play()
@@ -738,10 +745,11 @@ export default function RadioManager() {
     }
   }, [volume, isMuted]);
 
-  // Autoplay automático al iniciar RadioManager (con desbloqueo al primer toque si el navegador lo bloquea)
+  // Autoplay automático al iniciar RadioManager (sin secuestrar clics globales si el navegador lo bloquea)
   useEffect(() => {
     if (hasAttemptedAutoplayRef.current) return;
     if (serverStatus !== 'online' || !activeAudioSrc || activeYoutube) return;
+    if (userPausedRef.current) return;
 
     const audio = audioRef.current;
     if (!audio) return;
@@ -762,30 +770,10 @@ export default function RadioManager() {
   }, [serverStatus, activeAudioSrc, activeYoutube, isMuted, volume]);
 
   useEffect(() => {
-    if (!needsAutoplayUnlock) return;
-
-    const unlockAndPlay = () => {
-      const audio = audioRef.current;
-      if (!audio || !activeAudioSrc || activeYoutube) return;
-      audio.volume = isMuted ? 0 : volume;
-      audio
-        .play()
-        .then(() => {
-          setIsPlaying(true);
-          setNeedsAutoplayUnlock(false);
-        })
-        .catch(() => {});
-    };
-
-    window.addEventListener('click', unlockAndPlay, { once: true });
-    window.addEventListener('touchend', unlockAndPlay, { once: true });
-    window.addEventListener('keydown', unlockAndPlay, { once: true });
-    return () => {
-      window.removeEventListener('click', unlockAndPlay);
-      window.removeEventListener('touchend', unlockAndPlay);
-      window.removeEventListener('keydown', unlockAndPlay);
-    };
-  }, [needsAutoplayUnlock, activeAudioSrc, activeYoutube, isMuted, volume]);
+    if (isPlaying && needsAutoplayUnlock) {
+      setNeedsAutoplayUnlock(false);
+    }
+  }, [isPlaying, needsAutoplayUnlock]);
 
   // Auto-recuperación si el túnel de Cloudflare cambia durante la reproducción
   const handleAudioError = async () => {
@@ -2088,7 +2076,7 @@ export default function RadioManager() {
           if (dur && Number.isFinite(dur) && dur > 0) setDuration(dur);
         }}
         onCanPlay={(e) => {
-          if (isPlaying && e.currentTarget.paused) {
+          if (isPlaying && !userPausedRef.current && e.currentTarget.paused) {
             e.currentTarget.play().catch(() => {});
           }
         }}
@@ -2107,6 +2095,7 @@ export default function RadioManager() {
         }}
         onError={handleAudioError}
         onEnded={() => {
+          if (userPausedRef.current) return;
           if (isRepeatSingle && audioRef.current) {
             audioRef.current.currentTime = 0;
             audioRef.current.play().catch(() => {});

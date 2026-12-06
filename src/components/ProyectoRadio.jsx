@@ -112,10 +112,14 @@ export default function ProyectoRadio() {
     if (cmd.type === 'FORCE_RELOAD') {
       window.location.reload();
     } else if (cmd.type === 'PAUSE') {
+      if (playerRef.current?.userPausedRef) playerRef.current.userPausedRef.current = true;
       if (playerRef.current?.wantsToPlayRef) playerRef.current.wantsToPlayRef.current = false;
+      setNeedsAutoplayUnlock(false);
       playerRef.current?.audioRef?.current?.pause();
       setIsPlaying(false);
     } else if (cmd.type === 'PLAY') {
+      if (playerRef.current?.userPausedRef) playerRef.current.userPausedRef.current = false;
+      setNeedsAutoplayUnlock(false);
       setIsPlaying(true);
       playerRef.current?.audioRef?.current?.play().catch(() => {});
     } else if (cmd.type === 'SEEK_TO') {
@@ -185,6 +189,8 @@ export default function ProyectoRadio() {
       const isDifferentTrack =
         matchedTrack && (!activeTrack || String(activeTrack.id) !== String(matchedTrack.id));
 
+      const userPaused = Boolean(playerRef.current?.userPausedRef?.current);
+
       if (isDifferentTrack && matchedIdx !== -1) {
         if (cabinaEndedFallbackTimerRef.current) {
           clearTimeout(cabinaEndedFallbackTimerRef.current);
@@ -192,18 +198,18 @@ export default function ProyectoRadio() {
         }
         const nextUrl = matchedTrack.streamUrl || matchedTrack.url || '';
         setCurrentTrackIndex(matchedIdx);
-        if (p.isPlaying !== false && nextUrl) {
+        if (p.isPlaying !== false && nextUrl && !userPaused) {
           playerRef.current?.loadAndPlayImmediate?.(nextUrl, { seekTime: targetTime });
           setIsPlaying(true);
         } else {
-          setIsPlaying(Boolean(p.isPlaying));
+          setIsPlaying(userPaused ? false : Boolean(p.isPlaying));
         }
         return;
       }
 
       // Misma pista: corregir desfase solo si supera 2.5 segundos (evita micro-saltos en Android)
       const audioEl = playerRef.current?.audioRef?.current;
-      if (audioEl && p.isPlaying !== false && Number.isFinite(targetTime) && targetTime >= 0) {
+      if (audioEl && p.isPlaying !== false && !userPaused && Number.isFinite(targetTime) && targetTime >= 0) {
         const localTime = Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
         if (Math.abs(localTime - targetTime) > 2.5) {
           playerRef.current?.seekToTime?.(targetTime);
@@ -480,6 +486,8 @@ export default function ProyectoRadio() {
         cabinaEndedFallbackTimerRef.current = null;
       }
 
+      const userPaused = Boolean(playerRef.current?.userPausedRef?.current);
+
       if (matchedIdx !== -1 && matchedIdx !== currentTrackIndex) {
         setCurrentTrackIndex(matchedIdx);
         // Estimar posición inicial aproximada si nos conectamos a mitad de canción (respaldo sin WebSocket)
@@ -491,7 +499,7 @@ export default function ProyectoRadio() {
           }
         }
         const nextUrl = matchedTrack?.streamUrl || matchedTrack?.url || '';
-        if (currentPlay.is_playing !== false && nextUrl) {
+        if (currentPlay.is_playing !== false && nextUrl && !userPaused) {
           playerRef.current?.loadAndPlayImmediate?.(nextUrl, {
             seekTime: estimatedPos > 2 ? estimatedPos : null,
           });
@@ -499,7 +507,9 @@ export default function ProyectoRadio() {
       }
 
       if (typeof currentPlay.is_playing === 'boolean') {
-        setIsPlaying(currentPlay.is_playing);
+        if (!currentPlay.is_playing || !userPaused) {
+          setIsPlaying(currentPlay.is_playing);
+        }
       }
     }
   }, [
@@ -626,11 +636,14 @@ export default function ProyectoRadio() {
     };
   }, [isPlaying]);
 
-  // Autoplay automático al iniciar /Radio (con desbloqueo instantáneo al primer toque si el navegador lo bloquea)
+  // Autoplay automático al iniciar /Radio (sin secuestrar clics globales si el navegador lo bloquea)
   useEffect(() => {
     if (hasAttemptedAutoplayRef.current) return;
     if (activeTab !== 'supabase') return;
     if (radioData.mediaServerStatus !== 'online' || !activeAudioSrc) return;
+    if (playerRef.current?.userPausedRef?.current) return;
+    // En modo Cabina Sync, esperar a que sincronice con Cabina en vez de reproducir la pista local guardada
+    if (effectiveCabinaSync && (!currentPlay || currentPlay.is_playing === false)) return;
 
     const audioEl = playerRef.current?.audioRef?.current;
     if (!audioEl) return;
@@ -650,37 +663,21 @@ export default function ProyectoRadio() {
           setNeedsAutoplayUnlock(false);
         }).catch((err) => {
           if (err?.name === 'AbortError') return;
-          // El navegador bloqueó autoplay sin interacción previa: desbloquear al primer toque/clic
+          // El navegador bloqueó autoplay sin interacción previa: mostrar botón explícito
           setNeedsAutoplayUnlock(true);
         });
       }
     };
 
     tryAutoplay();
-  }, [activeTab, radioData.mediaServerStatus, activeAudioSrc, player.isMuted, player.volume]);
+  }, [activeTab, radioData.mediaServerStatus, activeAudioSrc, player.isMuted, player.volume, effectiveCabinaSync, currentPlay]);
 
-  // Si el navegador bloqueó el autoplay inicial, arrancar música automáticamente al primer toque/clic/tecla
-  // En Android antiguos, `touchend` y `click` sí activan el gesto de audio (a diferencia de `pointerdown`)
+  // Limpiar banner de desbloqueo si el usuario inicia o pausa manualmente
   useEffect(() => {
-    if (!needsAutoplayUnlock) return;
-
-    const unlockAndPlay = () => {
-      if (!activeAudioSrc) return;
-      playerRef.current?.loadAndPlayImmediate?.(activeAudioSrc);
-      setIsPlaying(true);
+    if (isPlaying && needsAutoplayUnlock) {
       setNeedsAutoplayUnlock(false);
-    };
-
-    window.addEventListener('click', unlockAndPlay, { once: true });
-    window.addEventListener('touchend', unlockAndPlay, { once: true });
-    window.addEventListener('keydown', unlockAndPlay, { once: true });
-
-    return () => {
-      window.removeEventListener('click', unlockAndPlay);
-      window.removeEventListener('touchend', unlockAndPlay);
-      window.removeEventListener('keydown', unlockAndPlay);
-    };
-  }, [needsAutoplayUnlock, activeAudioSrc]);
+    }
+  }, [isPlaying, needsAutoplayUnlock]);
 
   // Auto-recuperación: si falla el stream del Personal Media Server, re-leer media_server_config 1 vez
   const handleAudioError = useCallback(async () => {
@@ -795,7 +792,9 @@ export default function ProyectoRadio() {
     safeSetAction('pause', () => {
       if (activeTab !== 'youtube') {
         const audioEl = playerRef.current?.audioRef?.current;
+        if (playerRef.current?.userPausedRef) playerRef.current.userPausedRef.current = true;
         if (playerRef.current?.wantsToPlayRef) playerRef.current.wantsToPlayRef.current = false;
+        setNeedsAutoplayUnlock(false);
         if (audioEl && !audioEl.paused) audioEl.pause();
         setIsPlaying(false);
       }
@@ -939,7 +938,7 @@ export default function ProyectoRadio() {
                 }}
                 className="w-full py-2 px-3 border-[2.5px] border-black bg-[#1DB954] hover:bg-[#1ed760] text-black font-black uppercase text-xs tracking-wider shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center gap-2 animate-pulse transition"
               >
-                <span>🔊 Toca aquí o en cualquier parte para activar la música</span>
+                <span>🔊 Toca aquí para activar la música</span>
               </button>
             )}
 
@@ -1028,7 +1027,7 @@ export default function ProyectoRadio() {
             cabinaEndedFallbackTimerRef.current = setTimeout(() => {
               cabinaEndedFallbackTimerRef.current = null;
               const audioEl = playerRef.current?.audioRef?.current;
-              if (audioEl && (audioEl.ended || audioEl.paused)) {
+              if (audioEl && (audioEl.ended || audioEl.paused) && !playerRef.current?.userPausedRef?.current) {
                 playerRef.current?.handleTrackEnded?.();
               }
             }, 2500);

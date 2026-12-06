@@ -895,6 +895,7 @@ export function useRadioPlayer(
     audioRef,
     pendingPlayRef,
     wantsToPlayRef,
+    userPausedRef,
     togglePlay,
     nextTrack,
     prevTrack,
