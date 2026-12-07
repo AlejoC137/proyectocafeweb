@@ -12,6 +12,55 @@ import RadioMenuDelDia from './radio/RadioMenuDelDia';
 import PlayerCenter from './radio/PlayerCenter';
 import SourceTabs from './radio/SourceTabs';
 
+/**
+ * Busca el índice de la pista remota en una lista priorizando coincidencia exacta
+ * (ID -> URL -> título+artista -> título exacto) y evitando falsos positivos con títulos cortos como "u".
+ */
+function findMatchingTrackIndex(list, { trackId, url, title, artist } = {}) {
+  if (!Array.isArray(list) || list.length === 0) return -1;
+
+  const urlIdMatch = (url || '').match(/\/media\/audio\/([^/?#]+)/);
+  const remoteId = trackId ? String(trackId) : (urlIdMatch ? decodeURIComponent(urlIdMatch[1]) : null);
+  const remoteTitle = (title || '').trim().toLowerCase();
+  const remoteArtist = (artist || '').trim().toLowerCase();
+
+  if (remoteId) {
+    const byId = list.findIndex((t) => t.id && String(t.id) === remoteId);
+    if (byId !== -1) return byId;
+  }
+
+  if (url) {
+    const byUrl = list.findIndex((t) => t.streamUrl === url || t.url === url);
+    if (byUrl !== -1) return byUrl;
+  }
+
+  if (remoteTitle) {
+    if (remoteArtist) {
+      const byTitleAndArtist = list.findIndex(
+        (t) =>
+          (t.title || '').trim().toLowerCase() === remoteTitle &&
+          (t.artist || '').trim().toLowerCase() === remoteArtist
+      );
+      if (byTitleAndArtist !== -1) return byTitleAndArtist;
+    }
+
+    const byExactTitle = list.findIndex(
+      (t) => (t.title || '').trim().toLowerCase() === remoteTitle
+    );
+    if (byExactTitle !== -1) return byExactTitle;
+
+    if (remoteTitle.length >= 4) {
+      const bySubstring = list.findIndex((t) => {
+        const lt = (t.title || '').trim().toLowerCase();
+        return lt.length >= 4 && (lt.includes(remoteTitle) || remoteTitle.includes(lt));
+      });
+      if (bySubstring !== -1) return bySubstring;
+    }
+  }
+
+  return -1;
+}
+
 export default function ProyectoRadio() {
   const isApplyingRemoteChange = useRef(false);
   const playerRef = useRef(null);
@@ -151,26 +200,19 @@ export default function ProyectoRadio() {
 
       const fullTracks = rd.mediaTracks || [];
       const currentList = rd.currentPlaylist || [];
-      const urlIdMatch = (p.url || '').match(/\/media\/audio\/([^/?#]+)/);
-      const remoteTrackId = p.trackId ? String(p.trackId) : (urlIdMatch ? decodeURIComponent(urlIdMatch[1]) : null);
-      const remoteTitle = (p.title || '').trim().toLowerCase();
-
-      const matcher = (t) => {
-        if (remoteTrackId && t.id && String(t.id) === remoteTrackId) return true;
-        if (p.url && (t.streamUrl === p.url || t.url === p.url)) return true;
-        if (remoteTitle && t.title) {
-          const lt = t.title.trim().toLowerCase();
-          return lt === remoteTitle || lt.includes(remoteTitle) || remoteTitle.includes(lt);
-        }
-        return false;
+      const matchQuery = {
+        trackId: p.trackId,
+        url: p.url,
+        title: p.title,
+        artist: p.artist,
       };
 
-      let matchedIdx = currentList.findIndex(matcher);
+      let matchedIdx = findMatchingTrackIndex(currentList, matchQuery);
       let matchedTrack = matchedIdx !== -1 ? currentList[matchedIdx] : null;
 
       // Si los filtros locales ocultaban la canción de Cabina, limpiar filtros para sincronizar
       if (matchedIdx === -1 && fullTracks.length > 0) {
-        const fullIdx = fullTracks.findIndex(matcher);
+        const fullIdx = findMatchingTrackIndex(fullTracks, matchQuery);
         if (fullIdx !== -1) {
           rd.setSupabaseSearchQuery?.('');
           rd.setSelectedArtist?.('all');
@@ -451,27 +493,17 @@ export default function ProyectoRadio() {
       const fullList = radioData.mediaTracks || [];
       if (list.length === 0 && fullList.length === 0) return;
 
-      const urlIdMatch = (currentPlay.station_url || '').match(/\/media\/audio\/([^/?#]+)/);
-      const remoteTrackId = urlIdMatch ? decodeURIComponent(urlIdMatch[1]) : null;
-      const remoteTitle = (currentPlay.station_name || '').trim().toLowerCase();
-
-      const matcher = (t) => {
-        if (remoteTrackId && t.id && String(t.id) === remoteTrackId) return true;
-        if (currentPlay.station_url && (t.streamUrl === currentPlay.station_url || t.url === currentPlay.station_url)) {
-          return true;
-        }
-        if (remoteTitle && t.title) {
-          const localTitle = t.title.trim().toLowerCase();
-          return localTitle === remoteTitle || localTitle.includes(remoteTitle) || remoteTitle.includes(localTitle);
-        }
-        return false;
+      const matchQuery = {
+        url: currentPlay.station_url,
+        title: currentPlay.station_name,
+        artist: currentPlay.station_artist,
       };
 
-      let matchedIdx = list.findIndex(matcher);
+      let matchedIdx = findMatchingTrackIndex(list, matchQuery);
       let matchedTrack = matchedIdx !== -1 ? list[matchedIdx] : null;
 
       if (matchedIdx === -1 && fullList.length > 0) {
-        const fullIdx = fullList.findIndex(matcher);
+        const fullIdx = findMatchingTrackIndex(fullList, matchQuery);
         if (fullIdx !== -1) {
           radioData.setSupabaseSearchQuery?.('');
           radioData.setSelectedArtist?.('all');
