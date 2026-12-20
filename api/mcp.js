@@ -18,7 +18,7 @@
  *
  * Mapeo nativo a tablas Supabase:
  * - Agenda: _id, nombreES, nombreEN, fecha, horaInicio, horaFinal, servicios, valor, estado_proceso, etc.
- * - Menu: _id, NombreES, NombreEN, Precio, TipoES, TipoEN, DescripcionMenuES, Foto, DietaES, CuidadoES, AproxTime.
+ * - Menu: _id, NombreES, NombreEN, Precio, TipoES, TipoEN, DescripcionMenuES, Foto, DietaES, CuidadoES.
  * - ItemsAlmacen: _id, Nombre_del_producto, Area, CANTIDAD, UNIDADES, COSTO, GRUPO, Estado, precioUnitario, COOR, FECHA_ACT.
  * - Recetas: _id, forId, legacyName, rendimiento, costo, emplatado, proces1..proces10, item1_Id..item20_Id.
  * - Compras: _id, Date, Valor, Proveedor_Id, Concepto, Categoria, Detalle.
@@ -293,7 +293,6 @@ const TOOLS = [
         foto: { type: "string", description: "URL de la fotografía del producto" },
         dietaES: { type: "string", description: "Etiqueta dietética: Vegetariano, Vegano, Carnico, o ninguna" },
         cuidadoES: { type: "string", description: "Advertencias de alérgenos: Picante, Nueces, etc." },
-        aproxTime: { type: "number", description: "Tiempo estimado de preparación en minutos" },
       },
     },
   },
@@ -314,7 +313,6 @@ const TOOLS = [
         foto: { type: "string" },
         dietaES: { type: "string" },
         cuidadoES: { type: "string" },
-        aproxTime: { type: "number" },
       },
     },
   },
@@ -976,7 +974,6 @@ async function menuCrear(args) {
     Foto: args.foto || "",
     DietaES: args.dietaES || "",
     CuidadoES: args.cuidadoES || "",
-    AproxTime: args.aproxTime || 5,
   };
 
   const { data, error } = await supabase().from("Menu").insert([payload]).select().single();
@@ -1000,7 +997,6 @@ async function menuActualizar({ id, ...campos }) {
   if (campos.foto !== undefined) payload.Foto = campos.foto;
   if (campos.dietaES !== undefined) payload.DietaES = campos.dietaES;
   if (campos.cuidadoES !== undefined) payload.CuidadoES = campos.cuidadoES;
-  if (campos.aproxTime !== undefined) payload.AproxTime = Number(campos.aproxTime);
 
   const { data: updated, error: updateErr } = await supabase()
     .from("Menu")
