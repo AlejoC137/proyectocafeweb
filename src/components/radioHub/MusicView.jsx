@@ -1546,7 +1546,7 @@ function MusicAppInner() {
           <div className="bg-[#ffdc73] border-2 border-[#1c1c19] shadow-[5px_5px_0_0_#1c1c19] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-[#1c1c19]/75">
-                Personal Media Server · MarkDown Music
+                Personal Media Server · Proyecto Café Radio
               </p>
               <h1 className="text-2xl sm:text-3xl font-black text-[#1c1c19] tracking-tight mt-0.5">
                 {getTimeGreeting()}

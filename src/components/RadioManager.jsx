@@ -17,7 +17,7 @@ export default function RadioManager() {
   const { themeClass } = useHubSkin();
 
   return (
-    <div className={`h-[100dvh] w-full flex flex-col overflow-hidden ${themeClass || 'music-proyecto-cafe-theme'}`}>
+    <div className={`h-[calc(100dvh-3.5rem)] w-full flex flex-col overflow-hidden ${themeClass || 'music-proyecto-cafe-theme'}`}>
       {/* Barra superior compacta de retorno al Mini /Radio */}
       <div className="w-full px-3 sm:px-5 py-1.5 bg-[#2A1E17] text-[#FDF8EE] border-b-2 border-[#1F2937] flex items-center justify-between gap-2 text-[11px] font-black uppercase tracking-wider shrink-0 z-30">
         <div className="flex items-center gap-2 min-w-0">
