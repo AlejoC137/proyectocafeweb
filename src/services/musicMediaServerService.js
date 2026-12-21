@@ -659,3 +659,32 @@ export function deleteServerTrack(trackId, { baseUrl } = {}) {
     timeoutMs: 15000
   });
 }
+
+
+// ==================== SHARED PLAYLISTS (Personal Media Server /api/playlists) ====================
+export function fetchSharedPlaylists({ baseUrl } = {}) {
+  return soulseekRequest('/api/playlists', { baseUrl, method: 'GET', timeoutMs: 8000 });
+}
+
+export function upsertSharedPlaylist(playlist, { baseUrl } = {}) {
+  return soulseekRequest('/api/playlists', {
+    baseUrl,
+    method: 'POST',
+    body: {
+      id: playlist.id,
+      name: playlist.name,
+      description: playlist.description || '',
+      trackIds: Array.isArray(playlist.trackIds) ? playlist.trackIds : []
+    },
+    timeoutMs: 10000
+  });
+}
+
+export function deleteSharedPlaylist(playlistId, { baseUrl } = {}) {
+  if (!playlistId) return Promise.reject(new Error('Falta el ID de la playlist.'));
+  return soulseekRequest(`/api/playlists/${encodeURIComponent(playlistId)}`, {
+    baseUrl,
+    method: 'DELETE',
+    timeoutMs: 10000
+  });
+}

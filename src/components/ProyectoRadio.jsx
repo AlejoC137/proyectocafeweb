@@ -27,7 +27,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useCafeData } from '../hooks/useCafeData';
-import { MusicPlayerProvider, useMusicPlayer } from './radioHub/MusicPlayerContext';
+import { useMusicPlayer } from './radioHub/MusicPlayerContext';
 import { fetchMediaAudio, discoverMediaServer } from '../services/musicMediaServerService';
 import { formatDuration } from './radioHub/musicUtils';
 import CoverArt from './radioHub/CoverArt';
@@ -68,6 +68,11 @@ function MiniRadioContent() {
     toggleMute,
     isFavorite,
     toggleFavorite,
+    playlists = [],
+    favorites = [],
+    hqMode,
+    hqStatus,
+    toggleHqMode,
   } = useMusicPlayer();
 
   const { agendaEvents, todaysLunch } = useCafeData();
@@ -78,6 +83,7 @@ function MiniRadioContent() {
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [serverOnline, setServerOnline] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedListId, setSelectedListId] = useState('all'); // 'all' | 'favorites' | playlist.id
   const [mobileTab, setMobileTab] = useState('player'); // 'agenda' | 'player' | 'menu'
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [isDarkRoast, setIsDarkRoast] = useState(() => {
@@ -122,15 +128,37 @@ function MiniRadioContent() {
     loadCatalog();
   }, [loadCatalog]);
 
+  const activePlaylist = useMemo(
+    () => playlists.find((p) => p.id === selectedListId) || null,
+    [playlists, selectedListId]
+  );
+
+  const listTracks = useMemo(() => {
+    if (selectedListId === 'favorites') {
+      const favSet = new Set((favorites || []).map(String));
+      return tracks.filter((t) => favSet.has(String(t.id)));
+    }
+    if (activePlaylist) {
+      const ids = Array.isArray(activePlaylist.trackIds)
+        ? activePlaylist.trackIds
+        : Array.isArray(activePlaylist.track_ids)
+        ? activePlaylist.track_ids
+        : [];
+      const trackById = new Map(tracks.map((t) => [String(t.id), t]));
+      return ids.map((id) => trackById.get(String(id))).filter(Boolean);
+    }
+    return tracks;
+  }, [tracks, selectedListId, favorites, activePlaylist]);
+
   const filteredTracks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return tracks.slice(0, 60);
-    return tracks
+    if (!q) return listTracks.slice(0, 120);
+    return listTracks
       .filter((t) =>
         `${t.title || ''} ${t.artist || ''} ${t.album || ''}`.toLowerCase().includes(q)
       )
-      .slice(0, 80);
-  }, [tracks, searchQuery]);
+      .slice(0, 120);
+  }, [listTracks, searchQuery]);
 
   const safeDuration = duration > 0 ? duration : 0;
   const percent = safeDuration > 0 ? Math.min(100, Math.max(0, (currentTime / safeDuration) * 100)) : 0;
@@ -236,10 +264,19 @@ function MiniRadioContent() {
 
             <Link
               to="/RadioManager"
+              title="Abrir Hub Completo sin cortar la reproducción actual"
               className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#1DB954] text-[#0B1F12] border-2 border-[#1F2937] shadow-[2px_2px_0_0_#1F2937] text-[11px] font-black uppercase tracking-wider hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all"
             >
               <Settings className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Hub Completo</span>
+              {currentTrack && (
+                <span
+                  className="hidden md:inline-flex items-center gap-1 px-1 py-0.5 bg-[#0B1F12] text-[#1DB954] text-[8px] font-black tracking-widest"
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full bg-[#1DB954] ${isPlaying ? 'animate-pulse' : ''}`} />
+                  CONTINUO
+                </span>
+              )}
             </Link>
           </div>
         </div>
@@ -287,10 +324,35 @@ function MiniRadioContent() {
             }`}
           >
             {/* Cabecera On-Air */}
-            <div className="px-4 py-2 bg-[#2A1E17] text-[#FDF8EE] border-b-2 border-[#1F2937] flex items-center justify-between gap-2">
+            <div className="px-4 py-2 bg-[#2A1E17] text-[#FDF8EE] border-b-2 border-[#1F2937] flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest">
                 <span className={`w-2 h-2 rounded-full ${isPlaying ? 'bg-[#1DB954] animate-pulse' : 'bg-amber-400'}`} />
                 <span>{isPlaying ? 'SONANDO AHORA' : 'CABINA LISTA'}</span>
+                <span
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 border text-[9px] font-black tracking-wider ${
+                    hqMode
+                      ? hqStatus?.loading
+                        ? 'bg-amber-400 text-[#2A1E17] border-[#1F2937]'
+                        : 'bg-[#1DB954] text-[#0B1F12] border-[#0B1F12]'
+                      : 'bg-transparent text-[#D6C5B3] border-[#D6C5B3]/40'
+                  }`}
+                >
+                  {hqStatus?.loading ? (
+                    <>
+                      <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                      <span>HQ PREPARANDO</span>
+                    </>
+                  ) : hqMode ? (
+                    <span>HQ ACTIVO</span>
+                  ) : (
+                    <span>STD</span>
+                  )}
+                </span>
+                {currentTrack && (
+                  <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#3A2B21] text-[#F4D06F] border border-[#F4D06F]/40 text-[9px] font-black tracking-wider">
+                    ⇄ CONTINUO CON HUB
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2 text-[10px] font-bold text-[#F4D06F]">
                 <Speaker className="w-3 h-3" />
@@ -467,6 +529,26 @@ function MiniRadioContent() {
                     />
                     <button
                       type="button"
+                      onClick={() => toggleHqMode && toggleHqMode()}
+                      title={
+                        hqMode
+                          ? `HQ activo${hqStatus?.phase ? ` (${hqStatus.phase})` : ''}`
+                          : 'Activar audio HQ (alta calidad)'
+                      }
+                      className={`px-2 py-1.5 border-2 border-[#1F2937] text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition-colors ${
+                        hqMode
+                          ? 'bg-[#1DB954] text-[#0B1F12] shadow-[1px_1px_0_0_#1F2937]'
+                          : 'bg-[#FFFDF7] text-[#1F2937] hover:bg-[#ECE4D0]'
+                      }`}
+                    >
+                      {hqStatus?.loading ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <span>HQ</span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setIsQueueOpen(!isQueueOpen)}
                       className={`px-2.5 py-1.5 border-2 border-[#1F2937] text-xs font-black flex items-center gap-1 ${
                         isQueueOpen
@@ -504,11 +586,11 @@ function MiniRadioContent() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => tracks.length > 0 && playContextShuffled(tracks)}
-                  disabled={tracks.length === 0}
+                  onClick={() => filteredTracks.length > 0 && playContextShuffled(filteredTracks)}
+                  disabled={filteredTracks.length === 0}
                   className="px-2.5 py-1 bg-[#F4D06F] text-[#2A1E17] border-2 border-[#1F2937] text-[10px] font-black uppercase hover:bg-[#1DB954] disabled:opacity-50"
                 >
-                  Mezclar todo
+                  {selectedListId === 'all' ? 'Mezclar todo' : 'Mezclar lista'}
                 </button>
                 <button
                   type="button"
@@ -519,6 +601,55 @@ function MiniRadioContent() {
                   <RefreshCw className={`w-3.5 h-3.5 ${loadingCatalog ? 'animate-spin' : ''}`} />
                 </button>
               </div>
+            </div>
+
+            {/* SELECTOR DE LISTAS (TODAS / ME GUSTA / PLAYLISTS) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2">
+              <button
+                type="button"
+                onClick={() => setSelectedListId('all')}
+                className={`px-2.5 py-1 text-[10px] font-black uppercase whitespace-nowrap border-2 border-[#1F2937] transition-colors ${
+                  selectedListId === 'all'
+                    ? 'bg-[#2A1E17] text-[#F4D06F]'
+                    : 'bg-[#ECE4D0] text-[#2A1E17] hover:bg-[#F4D06F]'
+                }`}
+              >
+                Todas ({tracks.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedListId('favorites')}
+                className={`px-2.5 py-1 text-[10px] font-black uppercase whitespace-nowrap border-2 border-[#1F2937] transition-colors inline-flex items-center gap-1 ${
+                  selectedListId === 'favorites'
+                    ? 'bg-rose-500 text-white'
+                    : 'bg-[#ECE4D0] text-[#2A1E17] hover:bg-rose-200'
+                }`}
+              >
+                <Heart className="w-3 h-3" />
+                Me Gusta ({favorites.length})
+              </button>
+              {playlists.map((pl) => {
+                const count = Array.isArray(pl.trackIds)
+                  ? pl.trackIds.length
+                  : Array.isArray(pl.track_ids)
+                  ? pl.track_ids.length
+                  : 0;
+                const active = selectedListId === pl.id;
+                return (
+                  <button
+                    key={pl.id}
+                    type="button"
+                    onClick={() => setSelectedListId(pl.id)}
+                    className={`px-2.5 py-1 text-[10px] font-black uppercase whitespace-nowrap border-2 border-[#1F2937] transition-colors ${
+                      active
+                        ? 'bg-[#1DB954] text-[#0B1F12]'
+                        : 'bg-[#FFFDF7] text-[#2A1E17] hover:bg-[#F4D06F]'
+                    }`}
+                  >
+                    {pl.name} ({count})
+                  </button>
+                );
+              })}
             </div>
 
             <div className="relative mb-3">
@@ -649,9 +780,5 @@ function MiniRadioContent() {
 }
 
 export default function ProyectoRadio() {
-  return (
-    <MusicPlayerProvider>
-      <MiniRadioContent />
-    </MusicPlayerProvider>
-  );
+  return <MiniRadioContent />;
 }

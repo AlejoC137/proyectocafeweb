@@ -79,6 +79,7 @@ const BolsillosFinancieros = lazy(() => import('./body/views/ventaCompra/Bolsill
 const ProyectoRadio = lazy(() => import('./components/ProyectoRadio'));
 const RadioManager = lazy(() => import('./components/RadioManager'));
 const PublicDedicationView = lazy(() => import('./components/radioHub/PublicDedicationView'));
+const RadioLayout = lazy(() => import('./components/radioHub/RadioLayout'));
 
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen">
@@ -275,12 +276,14 @@ function App() {
                   <Route path="/RegistroAliado" element={<AliadoRegistrationForm />} />
                   <Route path="/PortalAliado" element={<AliadoPortal />} />
 
-                  {/* --- RADIO PROYECTO CAFÉ --- */}
-                  <Route path="/Radio" element={<ProyectoRadio />} />
+                  {/* --- RADIO PROYECTO CAFÉ (Provider compartido para reproducción continua) --- */}
+                  <Route element={<RadioLayout />}>
+                    <Route path="/Radio" element={<ProyectoRadio />} />
+                    <Route path="/RadioManager" element={<RadioManager />} />
+                  </Route>
                   <Route path="/radio" element={<Navigate to="/Radio" replace />} />
                   <Route path="/ProyectoRadio" element={<Navigate to="/Radio" replace />} />
                   <Route path="/proyectoradio" element={<Navigate to="/Radio" replace />} />
-                  <Route path="/RadioManager" element={<RadioManager />} />
                   <Route path="/radiomanager" element={<Navigate to="/RadioManager" replace />} />
                   <Route path="/dedicatoria/:id" element={<PublicDedicationView />} />
 

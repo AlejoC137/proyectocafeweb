@@ -1,5 +1,12 @@
 ﻿import supabase from '../config/supabaseClient';
-import { buildAudioUrls } from './musicMediaServerService';
+import {
+  buildAudioUrls,
+  discoverMediaServer,
+  getActiveMediaBaseUrl,
+  fetchSharedPlaylists,
+  upsertSharedPlaylist,
+  deleteSharedPlaylist
+} from './musicMediaServerService';
 
 const PLAYLISTS_KEY = 'pc_radio_music_playlists_v1';
 const FAVORITES_KEY = 'pc_radio_music_favorites_v1';
@@ -62,12 +69,46 @@ export function pushRecentlyPlayedId(trackId, maxItems = 30) {
 }
 
 /**
- * Loads playlists from Supabase if the table exists; falls back seamlessly to localStorage.
+ * Loads shared playlists from Personal Media Server (/api/playlists) FIRST
+ * so MarkDown and Proyecto Café share the exact same playlist list.
+ * Falls back cleanly to Supabase -> localStorage if the Local Server is offline.
  */
 export async function loadPlaylists() {
   const local = getLocalPlaylists();
+
+  // 1) Shared source of truth: Personal Media Server (/api/playlists)
+  try {
+    let baseUrl = getActiveMediaBaseUrl();
+    if (!baseUrl) {
+      const discovered = await discoverMediaServer({ force: false, verifyHealth: false });
+      baseUrl = discovered?.baseUrl || '';
+    }
+    if (baseUrl) {
+      const res = await fetchSharedPlaylists({ baseUrl });
+      if (Array.isArray(res?.playlists)) {
+        const shared = res.playlists.map((row) => ({
+          id: row.id,
+          name: row.name,
+          description: row.description || '',
+          trackIds: Array.isArray(row.trackIds)
+            ? row.trackIds
+            : Array.isArray(row.track_ids)
+            ? row.track_ids
+            : [],
+          createdAt: row.createdAt || row.created_at,
+          updatedAt: row.updatedAt || row.updated_at
+        }));
+        saveLocalPlaylists(shared);
+        return { playlists: shared, synced: true, source: 'local-server' };
+      }
+    }
+  } catch {
+    // Local Server offline or unreachable — fall back to Supabase / localStorage
+  }
+
+  // 2) Fallback: App's own Supabase cache
   if (supabasePlaylistsAvailable === false) {
-    return { playlists: local, synced: false };
+    return { playlists: local, synced: false, source: 'local' };
   }
 
   try {
@@ -78,7 +119,7 @@ export async function loadPlaylists() {
 
     if (error) {
       supabasePlaylistsAvailable = false;
-      return { playlists: local, synced: false };
+      return { playlists: local, synced: false, source: 'local' };
     }
 
     supabasePlaylistsAvailable = true;
@@ -91,24 +132,34 @@ export async function loadPlaylists() {
       updatedAt: row.updated_at
     }));
 
-    // If Supabase is empty but local has playlists, push local up once
     if (remote.length === 0 && local.length > 0) {
       for (const pl of local) {
         await upsertPlaylistRemote(pl);
       }
-      return { playlists: local, synced: true };
+      return { playlists: local, synced: true, source: 'supabase' };
     }
 
     saveLocalPlaylists(remote);
-    return { playlists: remote, synced: true };
+    return { playlists: remote, synced: true, source: 'supabase' };
   } catch {
     supabasePlaylistsAvailable = false;
-    return { playlists: local, synced: false };
+    return { playlists: local, synced: false, source: 'local' };
   }
 }
 
 export async function upsertPlaylistRemote(playlist) {
-  if (supabasePlaylistsAvailable === false) return false;
+  let savedShared = false;
+  try {
+    const baseUrl = getActiveMediaBaseUrl();
+    if (baseUrl) {
+      await upsertSharedPlaylist(playlist, { baseUrl });
+      savedShared = true;
+    }
+  } catch {
+    // Continue to Supabase backup
+  }
+
+  if (supabasePlaylistsAvailable === false) return savedShared;
   try {
     const { error } = await supabase.from('music_playlists').upsert({
       id: playlist.id,
@@ -120,27 +171,38 @@ export async function upsertPlaylistRemote(playlist) {
     });
     if (error) {
       supabasePlaylistsAvailable = false;
-      return false;
+      return savedShared;
     }
     supabasePlaylistsAvailable = true;
     return true;
   } catch {
     supabasePlaylistsAvailable = false;
-    return false;
+    return savedShared;
   }
 }
 
 export async function deletePlaylistRemote(playlistId) {
-  if (supabasePlaylistsAvailable === false) return false;
+  let deletedShared = false;
+  try {
+    const baseUrl = getActiveMediaBaseUrl();
+    if (baseUrl) {
+      await deleteSharedPlaylist(playlistId, { baseUrl });
+      deletedShared = true;
+    }
+  } catch {
+    // Continue to Supabase cleanup
+  }
+
+  if (supabasePlaylistsAvailable === false) return deletedShared;
   try {
     const { error } = await supabase.from('music_playlists').delete().eq('id', playlistId);
     if (error) {
       supabasePlaylistsAvailable = false;
-      return false;
+      return deletedShared;
     }
     return true;
   } catch {
-    return false;
+    return deletedShared;
   }
 }
 

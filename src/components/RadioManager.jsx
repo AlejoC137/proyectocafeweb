@@ -7,24 +7,17 @@ import { useHubSkin } from '../utils/skinManager';
 /**
  * Proyecto Café — RadioManager (Versión Completa)
  *
- * Copia completa de MarkDown Music Hub con todas sus funciones:
- * - Biblioteca completa (álbumes, canciones, artistas, playlists, favoritos)
- * - Reproductor avanzado con cola drag-and-drop y normalización de volumen
- * - Sincronización multidispositivo ("Spotify Connect") 100% AISLADA de MarkDown
- * - Dedicatorias públicas con chat basado en la canción (/dedicatoria/:id)
- * - Soulseek Panel, Importación de Spotify, Letras, Fusión de Álbumes,
- *   Pistas faltantes y Artistas similares
- * - Skin único oficial de Proyecto Café ('proyecto-cafe')
- *
- * Nota: Comparte el mismo servidor local de medios (G:\Mi unidad\Radio\musica),
- * pero usa su propio Supabase y sus propias claves de localStorage / Realtime
- * para jamás cruzarse con las reproducciones de MarkDown.
+ * Usa `h-[100dvh] overflow-hidden` para que la barra de reproducción
+ * (NowPlayingBar: Play/Pause, progreso, volumen, HQ, cola) quede SIEMPRE
+ * fija y visible sin tener que hacer scroll.
+ * Comparte <MusicPlayerProvider> con /Radio vía <RadioLayout /> para
+ * reproducción continua sin cortes entre ambos reproductores.
  */
 export default function RadioManager() {
   const { themeClass } = useHubSkin();
 
   return (
-    <div className={`min-h-screen w-full flex flex-col ${themeClass || 'music-proyecto-cafe-theme'}`}>
+    <div className={`h-[100dvh] w-full flex flex-col overflow-hidden ${themeClass || 'music-proyecto-cafe-theme'}`}>
       {/* Barra superior compacta de retorno al Mini /Radio */}
       <div className="w-full px-3 sm:px-5 py-1.5 bg-[#2A1E17] text-[#FDF8EE] border-b-2 border-[#1F2937] flex items-center justify-between gap-2 text-[11px] font-black uppercase tracking-wider shrink-0 z-30">
         <div className="flex items-center gap-2 min-w-0">
@@ -43,9 +36,9 @@ export default function RadioManager() {
         </Link>
       </div>
 
-      {/* Music Hub completo (100% paridad con MarkDown Music Hub) */}
-      <div className="flex-1 min-h-0 flex flex-col">
-        <MusicView />
+      {/* Music Hub completo — ocupa exactamente el espacio restante (flex-1 min-h-0) */}
+      <div className="flex-1 min-h-0 w-full overflow-hidden flex flex-col">
+        <MusicView useParentProvider />
       </div>
     </div>
   );

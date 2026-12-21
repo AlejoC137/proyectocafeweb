@@ -3512,7 +3512,7 @@ function MusicAppInner() {
       data-retro-backlight={musicTheme === 'retro-ko' ? retroBacklight : undefined}
       className={`${themeClass} ${
         skinMorphing ? 'music-skin-morphing' : ''
-      } music-skin-root relative h-[100dvh] w-full bg-[#fcf9f4] text-[#1c1c19] flex flex-col overflow-hidden select-none`}
+      } music-skin-root relative h-full w-full bg-[#fcf9f4] text-[#1c1c19] flex flex-col overflow-hidden select-none`}
     >
       {/* Main workspace row (Sidebar + Main content + optional Queue drawer) */}
       <div className="flex-1 flex min-h-0 gap-3 md:p-3 md:pb-3">
@@ -4171,7 +4171,12 @@ function MusicAppInner() {
   );
 }
 
-export default function MusicView() {
+export { MusicAppInner };
+
+export default function MusicView({ useParentProvider = false } = {}) {
+  if (useParentProvider) {
+    return <MusicAppInner />;
+  }
   return (
     <MusicPlayerProvider>
       <MusicAppInner />
