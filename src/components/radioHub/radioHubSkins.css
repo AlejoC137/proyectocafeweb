@@ -1,0 +1,3068 @@
+﻿/* ==================== MUSIC MODULE DARK & MIDNIGHT THEMES ==================== */
+/* Dark Theme */
+.music-dark-theme {
+  background-color: #0e0e0d !important;
+  color: #f4f4f0 !important;
+}
+
+.music-dark-theme .bg-\[\#fcf9f4\],
+.music-dark-theme .bg-\[\#e8e3d9\] {
+  background-color: #121210 !important;
+}
+
+.music-dark-theme .bg-white {
+  background-color: #1b1b18 !important;
+  color: #f4f4f0 !important;
+}
+
+.music-dark-theme .bg-\[\#f6f3ee\] {
+  background-color: #242420 !important;
+  color: #f4f4f0 !important;
+}
+
+.music-dark-theme .hover\:bg-\[\#f6f3ee\]:hover {
+  background-color: #2a2a25 !important;
+  color: #f4f4f0 !important;
+}
+
+.music-dark-theme .bg-\[\#1c1c19\] {
+  background-color: #2f2f2a !important;
+  color: #f4f4f0 !important;
+}
+
+.music-dark-theme .bg-\[\#0f4369\] {
+  background-color: #0f4369 !important;
+  color: #ffffff !important;
+}
+
+.music-dark-theme .text-\[\#1c1c19\] {
+  color: #f4f4f0 !important;
+}
+
+.music-dark-theme .text-\[\#5c5a53\],
+.music-dark-theme .text-\[\#8b877d\] {
+  color: #a8a49c !important;
+}
+
+.music-dark-theme .text-\[\#0f4369\] {
+  color: #5eead4 !important;
+}
+
+/* Keep high-contrast dark text inside bright/pastel buttons, badges & gradient headers */
+.music-dark-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-gradient-to-br
+) {
+  color: #121210 !important;
+}
+
+.music-dark-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-gradient-to-br
+):is(.text-\[\#1c1c19\], .text-\[\#5c5a53\], .text-\[\#0f4369\]) {
+  color: #121210 !important;
+}
+
+/* Re-assert light text on dark .bg-white / .bg-[#1c1c19] / .bg-[#0f4369] cards/buttons nested inside bright headers/bars */
+.music-dark-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) .bg-white,
+.music-dark-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) .bg-white * {
+  color: #f4f4f0 !important;
+}
+.music-dark-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) .bg-white:hover,
+.music-dark-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) .bg-white:hover * {
+  color: #121210 !important;
+}
+.music-dark-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\]),
+.music-dark-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\]) * {
+  color: #ffffff !important;
+}
+
+.music-dark-theme .bg-emerald-100 {
+  background-color: #143325 !important;
+  color: #a7f3d0 !important;
+}
+
+.music-dark-theme .bg-emerald-100 :is(.text-\[\#1c1c19\], .text-\[\#0f4369\]) {
+  color: #6ee7b7 !important;
+}
+
+.music-dark-theme .bg-\[\#ffdc73\]\/35 {
+  background-color: rgba(255, 220, 115, 0.16) !important;
+}
+
+.music-dark-theme .bg-\[\#ffdc73\]\/25 {
+  background-color: rgba(255, 220, 115, 0.14) !important;
+}
+
+.music-dark-theme .border-\[\#1c1c19\] {
+  border-color: #363630 !important;
+}
+
+.music-dark-theme .border-\[\#1c1c19\]\/15 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.music-dark-theme .border-\[\#1c1c19\]\/40 {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.music-dark-theme .shadow-\[2px_2px_0_0_\#1c1c19\],
+.music-dark-theme .shadow-\[3px_3px_0_0_\#1c1c19\],
+.music-dark-theme .shadow-\[4px_4px_0_0_\#1c1c19\],
+.music-dark-theme .shadow-\[5px_5px_0_0_\#1c1c19\],
+.music-dark-theme .shadow-\[6px_6px_0_0_\#1c1c19\],
+.music-dark-theme .shadow-\[8px_8px_0_0_\#1c1c19\] {
+  box-shadow: 3px 3px 0 0 #000000 !important;
+}
+
+.music-dark-theme input,
+.music-dark-theme textarea,
+.music-dark-theme select:not(.bg-\[\#ffdc73\]) {
+  background-color: #161614 !important;
+  color: #f4f4f0 !important;
+  border-color: #3d3d36 !important;
+}
+
+.music-dark-theme select option {
+  background-color: #161614;
+  color: #f4f4f0;
+}
+
+.music-dark-theme input::placeholder,
+.music-dark-theme textarea::placeholder {
+  color: #7c7870 !important;
+}
+
+/* Midnight Theme */
+.music-midnight-theme {
+  background-color: #09101d !important;
+  color: #e8effa !important;
+}
+
+.music-midnight-theme .bg-\[\#fcf9f4\],
+.music-midnight-theme .bg-\[\#e8e3d9\] {
+  background-color: #0d1628 !important;
+}
+
+.music-midnight-theme .bg-white {
+  background-color: #131f36 !important;
+  color: #e8effa !important;
+}
+
+.music-midnight-theme .bg-\[\#f6f3ee\] {
+  background-color: #1a2946 !important;
+  color: #e8effa !important;
+}
+
+.music-midnight-theme .hover\:bg-\[\#f6f3ee\]:hover {
+  background-color: #213458 !important;
+  color: #e8effa !important;
+}
+
+.music-midnight-theme .bg-\[\#1c1c19\] {
+  background-color: #1e3a5f !important;
+  color: #f8fafc !important;
+}
+
+.music-midnight-theme .bg-\[\#0f4369\] {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+.music-midnight-theme .text-\[\#1c1c19\] {
+  color: #e8effa !important;
+}
+
+.music-midnight-theme .text-\[\#5c5a53\],
+.music-midnight-theme .text-\[\#8b877d\] {
+  color: #93a7c7 !important;
+}
+
+.music-midnight-theme .text-\[\#0f4369\] {
+  color: #38bdf8 !important;
+}
+
+.music-midnight-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-gradient-to-br
+) {
+  color: #09101d !important;
+}
+
+.music-midnight-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-gradient-to-br
+):is(.text-\[\#1c1c19\], .text-\[\#5c5a53\], .text-\[\#0f4369\]) {
+  color: #09101d !important;
+}
+
+.music-midnight-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) .bg-white,
+.music-midnight-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) .bg-white * {
+  color: #e8effa !important;
+}
+.music-midnight-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) .bg-white:hover,
+.music-midnight-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) .bg-white:hover * {
+  color: #09101d !important;
+}
+.music-midnight-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\]),
+.music-midnight-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br, .bg-rose-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\]) * {
+  color: #ffffff !important;
+}
+
+.music-midnight-theme .bg-emerald-100 {
+  background-color: #10323c !important;
+  color: #a5f3fc !important;
+}
+
+.music-midnight-theme .bg-emerald-100 :is(.text-\[\#1c1c19\], .text-\[\#0f4369\]) {
+  color: #67e8f9 !important;
+}
+
+.music-midnight-theme .bg-\[\#ffdc73\]\/35 {
+  background-color: rgba(56, 189, 248, 0.14) !important;
+}
+
+.music-midnight-theme .bg-\[\#ffdc73\]\/25 {
+  background-color: rgba(56, 189, 248, 0.12) !important;
+}
+
+.music-midnight-theme .border-\[\#1c1c19\] {
+  border-color: #2b3f66 !important;
+}
+
+.music-midnight-theme .border-\[\#1c1c19\]\/15 {
+  border-color: rgba(147, 197, 253, 0.12) !important;
+}
+
+.music-midnight-theme .border-\[\#1c1c19\]\/40 {
+  border-color: rgba(147, 197, 253, 0.25) !important;
+}
+
+.music-midnight-theme .shadow-\[2px_2px_0_0_\#1c1c19\],
+.music-midnight-theme .shadow-\[3px_3px_0_0_\#1c1c19\],
+.music-midnight-theme .shadow-\[4px_4px_0_0_\#1c1c19\],
+.music-midnight-theme .shadow-\[5px_5px_0_0_\#1c1c19\],
+.music-midnight-theme .shadow-\[6px_6px_0_0_\#1c1c19\],
+.music-midnight-theme .shadow-\[8px_8px_0_0_\#1c1c19\] {
+  box-shadow: 3px 3px 0 0 #040811 !important;
+}
+
+.music-midnight-theme input,
+.music-midnight-theme textarea,
+.music-midnight-theme select:not(.bg-\[\#ffdc73\]) {
+  background-color: #0e192d !important;
+  color: #e8effa !important;
+  border-color: #2f4670 !important;
+}
+
+.music-midnight-theme select option {
+  background-color: #0e192d;
+  color: #e8effa;
+}
+
+.music-midnight-theme input::placeholder,
+.music-midnight-theme textarea::placeholder {
+  color: #6b82ab !important;
+}
+
+/* ==================== MUSIC MODULE RETRO OS THEME ==================== */
+.music-retro-theme {
+  background-color: #235250 !important;
+  color: #181816 !important;
+}
+
+.music-retro-theme .bg-\[\#fcf9f4\],
+.music-retro-theme .bg-\[\#e8e3d9\] {
+  background-color: #dcd7ca !important;
+  color: #181816 !important;
+}
+
+.music-retro-theme main.bg-\[\#fcf9f4\] {
+  background-color: #d4cfc2 !important;
+}
+
+.music-retro-theme .bg-white {
+  background-color: #e6e2d6 !important;
+  color: #181816 !important;
+}
+
+.music-retro-theme .bg-\[\#f6f3ee\] {
+  background-color: #cbc5b6 !important;
+  color: #181816 !important;
+}
+
+.music-retro-theme .hover\:bg-\[\#f6f3ee\]:hover {
+  background-color: #c0b9a8 !important;
+  color: #181816 !important;
+}
+
+.music-retro-theme .bg-\[\#1c1c19\] {
+  background-color: #1e4645 !important;
+  color: #f7f5ee !important;
+}
+
+.music-retro-theme .bg-\[\#0f4369\] {
+  background-color: #1d4f82 !important;
+  color: #ffffff !important;
+}
+
+.music-retro-theme .text-\[\#1c1c19\] {
+  color: #181816 !important;
+}
+
+.music-retro-theme .text-\[\#5c5a53\],
+.music-retro-theme .text-\[\#8b877d\] {
+  color: #4f4b42 !important;
+}
+
+.music-retro-theme .text-\[\#0f4369\] {
+  color: #1d4f82 !important;
+}
+
+/* Retro OS active / accent tabs & play buttons */
+.music-retro-theme .bg-\[\#ffdc73\],
+.music-retro-theme .hover\:bg-\[\#ffdc73\]:hover {
+  background-color: #1d4f82 !important;
+  color: #ffffff !important;
+}
+
+.music-retro-theme :is(.bg-\[\#ffdc73\], .hover\:bg-\[\#ffdc73\]:hover) :is(span, svg, p, .text-\[\#1c1c19\], .text-\[\#5c5a53\]) {
+  color: #ffffff !important;
+}
+
+.music-retro-theme :is(.bg-\[\#ffdc73\], .hover\:bg-\[\#ffdc73\]:hover) .bg-white {
+  background-color: #e6e2d6 !important;
+  color: #181816 !important;
+}
+
+.music-retro-theme :is(.bg-\[\#ffdc73\], .hover\:bg-\[\#ffdc73\]:hover) .bg-white * {
+  color: #181816 !important;
+}
+
+.music-retro-theme .bg-emerald-400,
+.music-retro-theme .hover\:bg-emerald-300:hover,
+.music-retro-theme .bg-emerald-300 {
+  background-color: #2c7a67 !important;
+  color: #ffffff !important;
+}
+
+.music-retro-theme :is(.bg-emerald-400, .hover\:bg-emerald-300:hover, .bg-emerald-300) :is(svg, span, .text-\[\#1c1c19\]) {
+  color: #ffffff !important;
+}
+
+.music-retro-theme .bg-emerald-100,
+.music-retro-theme .bg-emerald-200 {
+  background-color: #c8dfd7 !important;
+  color: #143a31 !important;
+}
+
+.music-retro-theme .bg-emerald-100 :is(.text-\[\#1c1c19\], .text-\[\#0f4369\]) {
+  color: #143a31 !important;
+}
+
+.music-retro-theme .bg-rose-100,
+.music-retro-theme .bg-rose-200,
+.music-retro-theme .hover\:bg-rose-200:hover {
+  background-color: #ebd0cf !important;
+  color: #6b1d1d !important;
+}
+
+.music-retro-theme .bg-\[\#ffdc73\]\/35,
+.music-retro-theme .bg-\[\#ffdc73\]\/25 {
+  background-color: rgba(29, 79, 130, 0.14) !important;
+}
+
+.music-retro-theme .bg-gradient-to-br {
+  background-image: linear-gradient(135deg, #d7d2c5 0%, #c6d3d0 100%) !important;
+  color: #181816 !important;
+}
+
+/* Classic 3D beveled Retro OS borders & shadows */
+.music-retro-theme .border-\[\#1c1c19\] {
+  border-color: #2c2b27 !important;
+}
+
+.music-retro-theme .border-\[\#1c1c19\]\/15 {
+  border-color: rgba(44, 43, 39, 0.18) !important;
+}
+
+.music-retro-theme .border-\[\#1c1c19\]\/40 {
+  border-color: rgba(44, 43, 39, 0.4) !important;
+}
+
+.music-retro-theme .shadow-\[2px_2px_0_0_\#1c1c19\],
+.music-retro-theme .shadow-\[3px_3px_0_0_\#1c1c19\],
+.music-retro-theme .shadow-\[4px_4px_0_0_\#1c1c19\],
+.music-retro-theme .shadow-\[5px_5px_0_0_\#1c1c19\],
+.music-retro-theme .shadow-\[6px_6px_0_0_\#1c1c19\],
+.music-retro-theme .shadow-\[8px_8px_0_0_\#1c1c19\] {
+  box-shadow: inset 1.5px 1.5px 0 0 #f7f5ee, inset -1.5px -1.5px 0 0 #7b7669, 2px 2px 0 0 #1e4645 !important;
+}
+
+.music-retro-theme input,
+.music-retro-theme textarea,
+.music-retro-theme select {
+  background-color: #f5f3ec !important;
+  color: #181816 !important;
+  border-color: #5b574d !important;
+  box-shadow: inset 1.5px 1.5px 0 0 #8a8477, inset -1.5px -1.5px 0 0 #ffffff !important;
+}
+
+.music-retro-theme select option {
+  background-color: #f5f3ec;
+  color: #181816;
+}
+
+.music-retro-theme input::placeholder,
+.music-retro-theme textarea::placeholder {
+  color: #777267 !important;
+}
+
+/* ==================== SKIN ENGINE: MORPH, TRANSITIONS & MOUSE FIELD ==================== */
+.music-skin-root {
+  --skin-mx: 50vw;
+  --skin-my: 50vh;
+  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms ease,
+    filter 280ms ease;
+}
+
+@keyframes skinMorphPulse {
+  0% {
+    filter: brightness(1.08) contrast(1.06);
+  }
+  45% {
+    filter: brightness(0.96) contrast(1.03);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+.music-skin-morphing {
+  animation: skinMorphPulse 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes retroLcdWake {
+  0% {
+    opacity: 0.35;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aeonikSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gridScanWake {
+  0% {
+    opacity: 0.25;
+    filter: brightness(1.45);
+    transform: scaleY(0.992);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+    transform: scaleY(1);
+  }
+}
+
+/* --- Retro-Ko only: pixel cat strolls across the LCD in stepped frames --- */
+@keyframes retroCatWalk {
+  0% {
+    transform: translateX(-44px);
+  }
+  100% {
+    transform: translateX(calc(100cqw + 8px));
+  }
+}
+.retro-cat-walk {
+  animation: retroCatWalk 7s steps(26, end) forwards;
+  will-change: transform;
+}
+.music-retro-ko-theme .relative:has(> .retro-cat-walk) {
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+/* --- Retro-Ko only: LCD ghost flash when a segment button is pressed --- */
+@keyframes retroLcdGhost {
+  0% {
+    filter: contrast(0.7) brightness(1.18);
+  }
+  60% {
+    filter: contrast(1.15) brightness(0.94);
+  }
+  100% {
+    filter: none;
+  }
+}
+.music-retro-ko-theme button:active:not(:disabled) {
+  animation: retroLcdGhost 160ms steps(3, end);
+}
+
+/* --- Aeonik Fono only: soft liquid sweep across the stadium pill + ripple --- */
+@keyframes aeonikSheen {
+  0% {
+    background-position: -140% 0;
+  }
+  100% {
+    background-position: 240% 0;
+  }
+}
+.music-aeonik-fono-theme .aeonik-stadium-pill {
+  background-image: linear-gradient(
+    100deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 65%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: aeonikSheen 6.5s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+@keyframes aeonikPress {
+  0% {
+    box-shadow: 0 0 0 0 rgba(25, 27, 23, 0.32);
+  }
+  100% {
+    box-shadow: 0 0 0 11px rgba(25, 27, 23, 0);
+  }
+}
+.music-aeonik-fono-theme button:active:not(:disabled) {
+  animation: aeonikPress 420ms ease-out;
+}
+.music-aeonik-fono-theme .aeonik-pill-switch span:last-child {
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --- GRiD Amber only: phosphor flicker + hard bar-invert wipe --- */
+@keyframes gridPhosphor {
+  0%, 100% {
+    opacity: 1;
+  }
+  47% {
+    opacity: 0.985;
+  }
+  50% {
+    opacity: 0.93;
+  }
+  53% {
+    opacity: 1;
+  }
+}
+.music-grid-amber-theme .grid-amber-deck {
+  animation: gridPhosphor 4.2s linear infinite;
+}
+@keyframes gridBarWipe {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.music-grid-amber-theme aside .overflow-y-auto button:hover,
+.music-grid-amber-theme aside > div button.bg-\[\#ffdc73\] {
+  animation: gridBarWipe 120ms steps(6, end);
+}
+
+/* ==================== 1. RETRO-KO VINTAGE LCD SKIN ==================== */
+.music-retro-ko-theme {
+  --retro-lcd-bg: #9ca38c;
+  --retro-lcd-surface: #a4ab93;
+  --retro-lcd-card: #aeb59d;
+  --retro-lcd-inset: #919881;
+  --retro-lcd-hover: #868d76;
+  --retro-lcd-input: #b8bfa8;
+  --retro-lcd-ink: #191f15;
+  --retro-lcd-muted: #383f30;
+  --retro-lcd-dark: #272d21;
+  --retro-lcd-dark-alt: #31382a;
+  --retro-lcd-inv-text: #cfd7c0;
+  --retro-lcd-glow: rgba(224, 232, 206, 0.16);
+
+  background-color: var(--retro-lcd-bg) !important;
+  background-image:
+    radial-gradient(
+      260px circle at var(--skin-mx) var(--skin-my),
+      var(--retro-lcd-glow),
+      transparent 72%
+    ),
+    linear-gradient(to right, rgba(25, 31, 21, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 31, 21, 0.075) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 3px 3px, 3px 3px !important;
+  color: var(--retro-lcd-ink) !important;
+  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Interactive EL (Electroluminescent Cyan-Mint) Backlight */
+.music-retro-ko-theme[data-retro-backlight="el"] {
+  --retro-lcd-bg: #7ec7b5;
+  --retro-lcd-surface: #89d1bf;
+  --retro-lcd-card: #96dbc9;
+  --retro-lcd-inset: #73bca9;
+  --retro-lcd-hover: #67b09d;
+  --retro-lcd-input: #a5e5d5;
+  --retro-lcd-ink: #0e241e;
+  --retro-lcd-muted: #21453b;
+  --retro-lcd-dark: #133029;
+  --retro-lcd-dark-alt: #1a3d35;
+  --retro-lcd-inv-text: #bef5e6;
+  --retro-lcd-glow: rgba(196, 255, 240, 0.34);
+}
+
+/* Interactive Amber Backlight */
+.music-retro-ko-theme[data-retro-backlight="amber"] {
+  --retro-lcd-bg: #cba258;
+  --retro-lcd-surface: #d4ac63;
+  --retro-lcd-card: #deb770;
+  --retro-lcd-inset: #bf964d;
+  --retro-lcd-hover: #b38b43;
+  --retro-lcd-input: #e7c380;
+  --retro-lcd-ink: #221705;
+  --retro-lcd-muted: #4a3510;
+  --retro-lcd-dark: #2c1e07;
+  --retro-lcd-dark-alt: #3b290b;
+  --retro-lcd-inv-text: #f5d89c;
+  --retro-lcd-glow: rgba(255, 232, 168, 0.32);
+}
+
+.music-retro-ko-theme .retro-pixel-font,
+.music-retro-ko-theme .font-mono {
+  font-family: 'Silkscreen', 'VT323', 'JetBrains Mono', monospace !important;
+  letter-spacing: 0.02em;
+}
+
+/* Tame brutalist uppercase/900 weight into authentic Newton / System 7 Helvetica */
+.music-retro-ko-theme :is(h1, h2, h3, p, button, span:not(.retro-pixel-font)) {
+  letter-spacing: -0.005em;
+}
+.music-retro-ko-theme aside button.uppercase,
+.music-retro-ko-theme main h1.uppercase,
+.music-retro-ko-theme main h2.uppercase {
+  text-transform: none !important;
+  font-weight: 700 !important;
+}
+
+.music-retro-ko-theme .skin-view-transition,
+.music-retro-ko-theme .skin-panel-enter {
+  animation: retroLcdWake 210ms steps(5, end);
+}
+
+/* Classic Double-Line Apple Newton / Retro-Ko Window Bezels */
+.music-retro-ko-theme .retro-double-bezel,
+.music-retro-ko-theme aside > div,
+.music-retro-ko-theme main {
+  border-radius: 8px !important;
+  border: 2px solid var(--retro-lcd-ink) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--retro-lcd-card),
+    inset 0 0 0 3.5px var(--retro-lcd-ink) !important;
+}
+
+.music-retro-ko-theme footer {
+  border-top: 2px solid var(--retro-lcd-ink) !important;
+  box-shadow:
+    inset 0 2px 0 0 var(--retro-lcd-card),
+    inset 0 3.5px 0 0 var(--retro-lcd-ink) !important;
+}
+
+.music-retro-ko-theme .bg-\[\#fcf9f4\],
+.music-retro-ko-theme .bg-\[\#e8e3d9\] {
+  background-color: var(--retro-lcd-surface) !important;
+  background-image:
+    linear-gradient(to right, rgba(25, 31, 21, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 31, 21, 0.06) 1px, transparent 1px) !important;
+  background-size: 3px 3px !important;
+  color: var(--retro-lcd-ink) !important;
+}
+
+.music-retro-ko-theme .bg-white {
+  background-color: var(--retro-lcd-card) !important;
+  color: var(--retro-lcd-ink) !important;
+  border-radius: 6px;
+}
+
+.music-retro-ko-theme .bg-\[\#f6f3ee\] {
+  background-color: var(--retro-lcd-inset) !important;
+  color: var(--retro-lcd-ink) !important;
+}
+
+.music-retro-ko-theme .hover\:bg-\[\#f6f3ee\]:hover {
+  background-color: var(--retro-lcd-hover) !important;
+  color: var(--retro-lcd-ink) !important;
+}
+
+/* Tactile LCD buttons & pixel-mesh active states */
+.music-retro-ko-theme button {
+  border-radius: 4px;
+  transition: transform 90ms ease, background-color 120ms steps(3, end), color 120ms ease !important;
+}
+.music-retro-ko-theme button:active:not(:disabled) {
+  transform: translateY(1px) !important;
+}
+
+.music-retro-ko-theme .bg-\[\#1c1c19\],
+.music-retro-ko-theme .bg-\[\#1c1c19\] * {
+  background-color: var(--retro-lcd-dark) !important;
+  color: var(--retro-lcd-inv-text) !important;
+}
+
+.music-retro-ko-theme .bg-\[\#0f4369\],
+.music-retro-ko-theme .bg-\[\#0f4369\] *,
+.music-retro-ko-theme .bg-rose-400,
+.music-retro-ko-theme .bg-rose-400 *,
+.music-retro-ko-theme .bg-rose-500,
+.music-retro-ko-theme .bg-rose-500 * {
+  background-color: var(--retro-lcd-dark-alt) !important;
+  color: var(--retro-lcd-inv-text) !important;
+}
+
+.music-retro-ko-theme .text-\[\#1c1c19\] {
+  color: var(--retro-lcd-ink) !important;
+}
+
+.music-retro-ko-theme .text-\[\#5c5a53\],
+.music-retro-ko-theme .text-\[\#8b877d\] {
+  color: var(--retro-lcd-muted) !important;
+}
+
+.music-retro-ko-theme .text-\[\#0f4369\] {
+  color: var(--retro-lcd-ink) !important;
+}
+
+/* Inverted dark LCD blocks with visible pixel mesh (like Light / Off / Newt / Always in Retro-Ko) */
+.music-retro-ko-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-gradient-to-br
+) {
+  background-color: var(--retro-lcd-dark) !important;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px) !important;
+  background-size: 3px 3px !important;
+  color: var(--retro-lcd-inv-text) !important;
+}
+
+.music-retro-ko-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-gradient-to-br
+) * {
+  color: var(--retro-lcd-inv-text) !important;
+}
+
+/* Soft LCD cells for pastel badges & secondary highlights */
+.music-retro-ko-theme :is(
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-300,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-emerald-100
+) {
+  background-color: var(--retro-lcd-inset) !important;
+  color: var(--retro-lcd-ink) !important;
+}
+
+.music-retro-ko-theme :is(
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-300,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-emerald-100
+) * {
+  color: var(--retro-lcd-ink) !important;
+}
+
+/* Nested buttons/badges inside inverted dark LCD headers */
+.music-retro-ko-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white,
+.music-retro-ko-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white * {
+  background-color: var(--retro-lcd-card) !important;
+  color: var(--retro-lcd-ink) !important;
+}
+.music-retro-ko-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white:hover,
+.music-retro-ko-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white:hover * {
+  background-color: var(--retro-lcd-input) !important;
+  color: var(--retro-lcd-ink) !important;
+}
+.music-retro-ko-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-\[\#1c1c19\],
+.music-retro-ko-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-\[\#1c1c19\] * {
+  background-color: var(--retro-lcd-card) !important;
+  color: var(--retro-lcd-ink) !important;
+}
+.music-retro-ko-theme :is(.bg-rose-100, .bg-emerald-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500),
+.music-retro-ko-theme :is(.bg-rose-100, .bg-emerald-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500) * {
+  background-color: var(--retro-lcd-dark) !important;
+  color: var(--retro-lcd-inv-text) !important;
+}
+
+.music-retro-ko-theme .bg-\[\#ffdc73\]\/35 {
+  background-color: rgba(39, 45, 33, 0.18) !important;
+}
+
+.music-retro-ko-theme .bg-\[\#ffdc73\]\/25 {
+  background-color: rgba(39, 45, 33, 0.13) !important;
+}
+
+.music-retro-ko-theme .border-\[\#1c1c19\] {
+  border-color: var(--retro-lcd-ink) !important;
+}
+
+.music-retro-ko-theme .border-\[\#1c1c19\]\/15 {
+  border-color: rgba(25, 31, 21, 0.24) !important;
+}
+
+.music-retro-ko-theme .border-\[\#1c1c19\]\/40 {
+  border-color: rgba(25, 31, 21, 0.48) !important;
+}
+
+.music-retro-ko-theme .shadow-\[2px_2px_0_0_\#1c1c19\],
+.music-retro-ko-theme .shadow-\[3px_3px_0_0_\#1c1c19\],
+.music-retro-ko-theme .shadow-\[4px_4px_0_0_\#1c1c19\],
+.music-retro-ko-theme .shadow-\[5px_5px_0_0_\#1c1c19\],
+.music-retro-ko-theme .shadow-\[6px_6px_0_0_\#1c1c19\],
+.music-retro-ko-theme .shadow-\[8px_8px_0_0_\#1c1c19\] {
+  box-shadow: 0 1px 0 0 var(--retro-lcd-ink) !important;
+}
+
+.music-retro-ko-theme input,
+.music-retro-ko-theme textarea,
+.music-retro-ko-theme select:not(.bg-\[\#ffdc73\]) {
+  background-color: var(--retro-lcd-input) !important;
+  color: var(--retro-lcd-ink) !important;
+  border-color: var(--retro-lcd-ink) !important;
+  border-radius: 5px !important;
+}
+
+.music-retro-ko-theme select option {
+  background-color: #b1b8a0;
+  color: #191f15;
+}
+
+.music-retro-ko-theme input::placeholder,
+.music-retro-ko-theme textarea::placeholder {
+  color: var(--retro-lcd-muted) !important;
+}
+
+.music-retro-ko-theme img {
+  filter: grayscale(0.88) sepia(0.24) contrast(1.1) brightness(0.95);
+  image-rendering: pixelated;
+  transition: filter 220ms ease;
+}
+.music-retro-ko-theme img:hover {
+  filter: grayscale(0.55) sepia(0.18) contrast(1.08) brightness(1);
+}
+
+.music-retro-ko-theme svg.lucide {
+  shape-rendering: crispEdges;
+  stroke-linecap: square !important;
+  stroke-linejoin: miter !important;
+  stroke-width: 2.2px !important;
+}
+
+/* ==================== 2. AEONIK FONO TECHNICAL WIREFRAME SKIN ==================== */
+.music-aeonik-fono-theme {
+  background-color: #eaede5 !important;
+  background-image: radial-gradient(
+    340px circle at var(--skin-mx) var(--skin-my),
+    rgba(255, 255, 255, 0.42),
+    transparent 70%
+  ) !important;
+  color: #191b17 !important;
+  font-family: 'IBM Plex Mono', 'Space Grotesk', monospace !important;
+  font-variant-numeric: slashed-zero tabular-nums !important;
+  letter-spacing: -0.015em;
+}
+
+.music-aeonik-fono-theme * {
+  font-family: 'IBM Plex Mono', 'Space Grotesk', monospace;
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+/* Refine heavy brutalist weights into crisp Swiss Medium/Regular */
+.music-aeonik-fono-theme .font-black,
+.music-aeonik-fono-theme .font-extrabold {
+  font-weight: 500 !important;
+}
+.music-aeonik-fono-theme .font-bold {
+  font-weight: 500 !important;
+}
+.music-aeonik-fono-theme .tracking-widest,
+.music-aeonik-fono-theme .tracking-wider {
+  letter-spacing: 0.02em !important;
+}
+
+.music-aeonik-fono-theme .skin-view-transition,
+.music-aeonik-fono-theme .skin-panel-enter {
+  animation: aeonikSlideIn 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Uniform chalk-sage paper across cards + 1px technical wireframe borders */
+.music-aeonik-fono-theme .bg-\[\#fcf9f4\],
+.music-aeonik-fono-theme .bg-\[\#e8e3d9\],
+.music-aeonik-fono-theme .bg-white {
+  background-color: #eaede5 !important;
+  color: #191b17 !important;
+}
+
+.music-aeonik-fono-theme .bg-\[\#f6f3ee\] {
+  background-color: #e2e6dc !important;
+  color: #191b17 !important;
+}
+
+.music-aeonik-fono-theme .hover\:bg-\[\#f6f3ee\]:hover {
+  background-color: #dadfd3 !important;
+  color: #191b17 !important;
+}
+
+.music-aeonik-fono-theme .bg-\[\#1c1c19\],
+.music-aeonik-fono-theme .bg-\[\#1c1c19\] *,
+.music-aeonik-fono-theme .bg-\[\#0f4369\],
+.music-aeonik-fono-theme .bg-\[\#0f4369\] *,
+.music-aeonik-fono-theme .bg-rose-400,
+.music-aeonik-fono-theme .bg-rose-400 *,
+.music-aeonik-fono-theme .bg-rose-500,
+.music-aeonik-fono-theme .bg-rose-500 * {
+  background-color: #191b17 !important;
+  color: #eaede5 !important;
+}
+
+.music-aeonik-fono-theme .text-\[\#1c1c19\] {
+  color: #191b17 !important;
+}
+
+.music-aeonik-fono-theme .text-\[\#5c5a53\],
+.music-aeonik-fono-theme .text-\[\#8b877d\] {
+  color: #575b51 !important;
+}
+
+.music-aeonik-fono-theme .text-\[\#0f4369\] {
+  color: #191b17 !important;
+}
+
+/* Crisp monochrome black-on-stone accents */
+.music-aeonik-fono-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-gradient-to-br
+) {
+  background-color: #191b17 !important;
+  background-image: none !important;
+  color: #eaede5 !important;
+}
+
+.music-aeonik-fono-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-gradient-to-br
+) * {
+  color: #eaede5 !important;
+}
+
+/* Muted wireframe badges */
+.music-aeonik-fono-theme :is(
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-300,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-emerald-100
+) {
+  background-color: #dfe3d8 !important;
+  color: #191b17 !important;
+}
+
+.music-aeonik-fono-theme :is(
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-300,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-emerald-100
+) * {
+  color: #191b17 !important;
+}
+
+/* Nested buttons/badges inside dark monochrome headers */
+.music-aeonik-fono-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white,
+.music-aeonik-fono-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white * {
+  background-color: #eaede5 !important;
+  color: #191b17 !important;
+}
+.music-aeonik-fono-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white:hover,
+.music-aeonik-fono-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white:hover * {
+  background-color: #d6dbd0 !important;
+  color: #191b17 !important;
+}
+.music-aeonik-fono-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-\[\#1c1c19\],
+.music-aeonik-fono-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-\[\#1c1c19\] * {
+  background-color: #eaede5 !important;
+  color: #191b17 !important;
+}
+.music-aeonik-fono-theme :is(.bg-rose-100, .bg-emerald-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500),
+.music-aeonik-fono-theme :is(.bg-rose-100, .bg-emerald-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500) * {
+  background-color: #191b17 !important;
+  color: #eaede5 !important;
+}
+
+.music-aeonik-fono-theme .bg-\[\#ffdc73\]\/35 {
+  background-color: rgba(25, 27, 23, 0.08) !important;
+}
+
+.music-aeonik-fono-theme .bg-\[\#ffdc73\]\/25 {
+  background-color: rgba(25, 27, 23, 0.05) !important;
+}
+
+/* 1px Precision Hairline Borders & Architectural Radii */
+.music-aeonik-fono-theme .border-\[\#1c1c19\] {
+  border-color: #1e201b !important;
+}
+
+.music-aeonik-fono-theme .border-\[\#1c1c19\]\/15 {
+  border-color: rgba(30, 32, 27, 0.18) !important;
+}
+
+.music-aeonik-fono-theme .border-\[\#1c1c19\]\/40 {
+  border-color: rgba(30, 32, 27, 0.36) !important;
+}
+
+.music-aeonik-fono-theme .shadow-\[2px_2px_0_0_\#1c1c19\],
+.music-aeonik-fono-theme .shadow-\[3px_3px_0_0_\#1c1c19\],
+.music-aeonik-fono-theme .shadow-\[4px_4px_0_0_\#1c1c19\],
+.music-aeonik-fono-theme .shadow-\[5px_5px_0_0_\#1c1c19\],
+.music-aeonik-fono-theme .shadow-\[6px_6px_0_0_\#1c1c19\],
+.music-aeonik-fono-theme .shadow-\[8px_8px_0_0_\#1c1c19\] {
+  box-shadow: none !important;
+}
+
+.music-aeonik-fono-theme .border-2,
+.music-aeonik-fono-theme .border-\[3px\] {
+  border-width: 1px !important;
+}
+
+.music-aeonik-fono-theme .border-b-2,
+.music-aeonik-fono-theme .border-b-\[3px\] {
+  border-bottom-width: 1px !important;
+}
+
+.music-aeonik-fono-theme .border-t-2,
+.music-aeonik-fono-theme .border-t-\[3px\] {
+  border-top-width: 1px !important;
+}
+
+.music-aeonik-fono-theme aside > div,
+.music-aeonik-fono-theme main {
+  border-radius: 22px !important;
+}
+
+.music-aeonik-fono-theme .aeonik-stadium-pill {
+  border-radius: 9999px !important;
+}
+
+.music-aeonik-fono-theme .aeonik-wire-card {
+  border-radius: 20px !important;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 220ms ease;
+}
+.music-aeonik-fono-theme .aeonik-wire-card:hover {
+  transform: translateY(-1.5px);
+  background-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.music-aeonik-fono-theme .bg-white:not(footer):not(header):not(nav),
+.music-aeonik-fono-theme .bg-\[\#f6f3ee\] {
+  border-radius: 16px;
+}
+
+.music-aeonik-fono-theme button:not(.aeonik-wire-card),
+.music-aeonik-fono-theme input,
+.music-aeonik-fono-theme select {
+  border-radius: 9999px;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease !important;
+}
+
+/* Keep large square/card buttons nicely rounded rather than pill-distorted */
+.music-aeonik-fono-theme button.h-28,
+.music-aeonik-fono-theme aside .overflow-y-auto button {
+  border-radius: 14px !important;
+}
+
+.music-aeonik-fono-theme aside button:hover:not(:disabled) {
+  transform: translateX(2px);
+}
+
+.music-aeonik-fono-theme textarea {
+  border-radius: 14px;
+}
+
+.music-aeonik-fono-theme input,
+.music-aeonik-fono-theme textarea,
+.music-aeonik-fono-theme select:not(.bg-\[\#ffdc73\]) {
+  background-color: #eaede5 !important;
+  color: #191b17 !important;
+  border-color: #1e201b !important;
+}
+
+.music-aeonik-fono-theme select option {
+  background-color: #eaede5;
+  color: #191b17;
+}
+
+.music-aeonik-fono-theme input::placeholder,
+.music-aeonik-fono-theme textarea::placeholder {
+  color: #6d7166 !important;
+}
+
+.music-aeonik-fono-theme svg.lucide {
+  stroke-width: 1.3px !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* ==================== 3. GRiD AMBER 1987 EL TERMINAL SKIN ==================== */
+.music-grid-amber-theme {
+  background-color: #080601 !important;
+  background-image:
+    radial-gradient(
+      280px circle at var(--skin-mx) var(--skin-my),
+      rgba(246, 196, 69, 0.11),
+      transparent 70%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(246, 196, 69, 0.03) 0px,
+      rgba(246, 196, 69, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    ) !important;
+  color: #f6c445 !important;
+  font-family: 'VT323', 'IBM Plex Mono', monospace !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+  text-shadow: 0 0 6px rgba(246, 196, 69, 0.26);
+}
+
+.music-grid-amber-theme * {
+  font-family: 'VT323', 'IBM Plex Mono', monospace;
+  border-radius: 0 !important;
+}
+
+/* Scale up bitmap VT323 slightly so small labels look crisp & authentic like 1987 GRiD-OS */
+.music-grid-amber-theme .text-xs {
+  font-size: 0.95rem !important;
+  line-height: 1.2rem !important;
+}
+.music-grid-amber-theme .text-\[11px\],
+.music-grid-amber-theme .text-\[10px\] {
+  font-size: 0.86rem !important;
+  line-height: 1.1rem !important;
+}
+.music-grid-amber-theme .text-sm {
+  font-size: 1.06rem !important;
+}
+
+/* Mixed-case BIOS menu labels like "Duplicate Media", "Executive", "Bubble Memory" */
+.music-grid-amber-theme aside button.uppercase,
+.music-grid-amber-theme main h1.uppercase,
+.music-grid-amber-theme main h2.uppercase {
+  text-transform: none !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em !important;
+}
+
+.music-grid-amber-theme .skin-view-transition,
+.music-grid-amber-theme .skin-panel-enter {
+  animation: gridScanWake 180ms ease-out;
+}
+
+/* Iconic 3D Double-Bevel Hollow Amber Selection Box from GRiD 80 Title row */
+.music-grid-amber-theme .grid-bevel-box {
+  background-color: #080601 !important;
+  border: 2px solid #f6c445 !important;
+  box-shadow:
+    inset 1px 1px 0 0 #080601,
+    inset -2px -2px 0 0 #9b7319,
+    0 0 8px rgba(246, 196, 69, 0.22) !important;
+}
+.music-grid-amber-theme .grid-bevel-box:hover {
+  background-color: #f2bf38 !important;
+  color: #080601 !important;
+  text-shadow: none !important;
+}
+.music-grid-amber-theme .grid-bevel-box:hover * {
+  color: #080601 !important;
+  text-shadow: none !important;
+}
+
+.music-grid-amber-theme .bg-\[\#fcf9f4\],
+.music-grid-amber-theme .bg-\[\#e8e3d9\] {
+  background-color: #090702 !important;
+  color: #f6c445 !important;
+}
+
+.music-grid-amber-theme .bg-white {
+  background-color: #0d0a03 !important;
+  color: #f6c445 !important;
+}
+
+.music-grid-amber-theme .bg-\[\#f6f3ee\] {
+  background-color: #161104 !important;
+  color: #f6c445 !important;
+}
+
+/* Instant 1987 Terminal Bar Invert on Hover! */
+.music-grid-amber-theme .hover\:bg-\[\#f6f3ee\]:hover,
+.music-grid-amber-theme aside .overflow-y-auto button:hover {
+  background-color: #f2bf38 !important;
+  color: #080601 !important;
+  text-shadow: none !important;
+}
+.music-grid-amber-theme .hover\:bg-\[\#f6f3ee\]:hover *,
+.music-grid-amber-theme aside .overflow-y-auto button:hover * {
+  color: #080601 !important;
+  text-shadow: none !important;
+}
+.music-grid-amber-theme :is(.hover\:bg-\[\#f6f3ee\]:hover, aside .overflow-y-auto button:hover) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500, .bg-rose-400),
+.music-grid-amber-theme :is(.hover\:bg-\[\#f6f3ee\]:hover, aside .overflow-y-auto button:hover) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500, .bg-rose-400) * {
+  background-color: #080601 !important;
+  color: #f6c445 !important;
+}
+
+.music-grid-amber-theme .bg-\[\#e8b532\],
+.music-grid-amber-theme .bg-\[\#e8b532\] * {
+  color: #080601 !important;
+  text-shadow: none !important;
+}
+
+.music-grid-amber-theme .bg-\[\#1c1c19\],
+.music-grid-amber-theme .bg-\[\#1c1c19\] *,
+.music-grid-amber-theme .bg-\[\#0f4369\],
+.music-grid-amber-theme .bg-\[\#0f4369\] *,
+.music-grid-amber-theme .bg-rose-400,
+.music-grid-amber-theme .bg-rose-400 *,
+.music-grid-amber-theme .bg-rose-500,
+.music-grid-amber-theme .bg-rose-500 * {
+  background-color: #1f1806 !important;
+  color: #f6c445 !important;
+}
+
+.music-grid-amber-theme .text-\[\#1c1c19\] {
+  color: #f6c445 !important;
+}
+
+.music-grid-amber-theme .text-\[\#5c5a53\],
+.music-grid-amber-theme .text-\[\#8b877d\] {
+  color: #cfa032 !important;
+}
+
+.music-grid-amber-theme .text-\[\#0f4369\] {
+  color: #f6c445 !important;
+}
+
+/* Solid glowing amber selection bars with pitch-black ink (like "GRiD 80   Font") */
+.music-grid-amber-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-gradient-to-br
+) {
+  background-color: #f2bf38 !important;
+  background-image: none !important;
+  color: #080601 !important;
+  text-shadow: none !important;
+}
+
+.music-grid-amber-theme :is(
+  .bg-\[\#ffdc73\],
+  .hover\:bg-\[\#ffdc73\]:hover,
+  .bg-amber-300,
+  .hover\:bg-amber-300:hover,
+  .bg-emerald-400,
+  .hover\:bg-emerald-300:hover,
+  .bg-emerald-300,
+  .bg-gradient-to-br
+) * {
+  color: #080601 !important;
+  text-shadow: none !important;
+}
+
+/* Dark amber-tinted cells */
+.music-grid-amber-theme :is(
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-300,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-emerald-100
+) {
+  background-color: #191305 !important;
+  color: #f6c445 !important;
+}
+
+.music-grid-amber-theme :is(
+  .bg-amber-200,
+  .bg-amber-100,
+  .bg-emerald-200,
+  .bg-rose-200,
+  .hover\:bg-rose-200:hover,
+  .bg-rose-100,
+  .bg-sky-300,
+  .bg-sky-100,
+  .bg-violet-100,
+  .bg-teal-100,
+  .bg-lime-100,
+  .bg-orange-100,
+  .bg-fuchsia-100,
+  .bg-indigo-100,
+  .bg-emerald-100
+) * {
+  color: #f6c445 !important;
+}
+
+/* Nested buttons/badges inside bright amber highlight headers */
+.music-grid-amber-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white,
+.music-grid-amber-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white * {
+  background-color: #080601 !important;
+  color: #f6c445 !important;
+}
+.music-grid-amber-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white:hover,
+.music-grid-amber-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white:hover * {
+  background-color: #1b1506 !important;
+  color: #f6c445 !important;
+}
+.music-grid-amber-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-\[\#1c1c19\],
+.music-grid-amber-theme :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-\[\#1c1c19\] * {
+  background-color: #080601 !important;
+  color: #f6c445 !important;
+}
+.music-grid-amber-theme :is(.bg-rose-100, .bg-emerald-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500),
+.music-grid-amber-theme :is(.bg-rose-100, .bg-emerald-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500) * {
+  background-color: #f2bf38 !important;
+  color: #080601 !important;
+  text-shadow: none !important;
+}
+
+.music-grid-amber-theme .bg-\[\#ffdc73\]\/35 {
+  background-color: rgba(242, 191, 56, 0.22) !important;
+}
+
+.music-grid-amber-theme .bg-\[\#ffdc73\]\/25 {
+  background-color: rgba(242, 191, 56, 0.16) !important;
+}
+
+/* Sharp 1px Contiguous Amber Rule Lines & Zero Drop Shadows */
+.music-grid-amber-theme .border-\[\#1c1c19\] {
+  border-color: #e8b532 !important;
+}
+
+.music-grid-amber-theme .border-2,
+.music-grid-amber-theme .border-\[3px\] {
+  border-width: 1px !important;
+}
+
+.music-grid-amber-theme .border-b-2,
+.music-grid-amber-theme .border-b-\[3px\] {
+  border-bottom-width: 1px !important;
+}
+
+.music-grid-amber-theme .border-t-2,
+.music-grid-amber-theme .border-t-\[3px\] {
+  border-top-width: 1px !important;
+}
+
+.music-grid-amber-theme .border-\[\#1c1c19\]\/15 {
+  border-color: rgba(232, 181, 50, 0.28) !important;
+}
+
+.music-grid-amber-theme .border-\[\#1c1c19\]\/40 {
+  border-color: rgba(232, 181, 50, 0.55) !important;
+}
+
+.music-grid-amber-theme .shadow-\[2px_2px_0_0_\#1c1c19\],
+.music-grid-amber-theme .shadow-\[3px_3px_0_0_\#1c1c19\],
+.music-grid-amber-theme .shadow-\[4px_4px_0_0_\#1c1c19\],
+.music-grid-amber-theme .shadow-\[5px_5px_0_0_\#1c1c19\],
+.music-grid-amber-theme .shadow-\[6px_6px_0_0_\#1c1c19\],
+.music-grid-amber-theme .shadow-\[8px_8px_0_0_\#1c1c19\] {
+  box-shadow: none !important;
+}
+
+.music-grid-amber-theme aside > div,
+.music-grid-amber-theme main {
+  box-shadow: 0 0 14px rgba(242, 191, 56, 0.08) !important;
+}
+
+.music-grid-amber-theme input,
+.music-grid-amber-theme textarea,
+.music-grid-amber-theme select:not(.bg-\[\#ffdc73\]) {
+  background-color: #080601 !important;
+  color: #f6c445 !important;
+  border-color: #e8b532 !important;
+}
+
+.music-grid-amber-theme select option {
+  background-color: #0d0a03;
+  color: #f6c445;
+}
+
+.music-grid-amber-theme input::placeholder,
+.music-grid-amber-theme textarea::placeholder {
+  color: #9b7319 !important;
+}
+
+.music-grid-amber-theme img {
+  filter: sepia(1) saturate(2.3) hue-rotate(-10deg) contrast(1.12) brightness(0.88);
+  image-rendering: pixelated;
+  transition: filter 180ms ease;
+}
+.music-grid-amber-theme img:hover {
+  filter: sepia(0.85) saturate(2) hue-rotate(-8deg) contrast(1.1) brightness(0.98);
+}
+
+.music-grid-amber-theme svg.lucide {
+  shape-rendering: crispEdges;
+  stroke-linecap: square !important;
+  stroke-linejoin: miter !important;
+  stroke-width: 1.9px !important;
+}
+
+
+
+
+/* =====================================================================
+   NEW SKINS: NOIR (dark) · FOLIE (light) · NEON (midnight) · NERV
+   Shared variable-driven mapping + unique flair for each skin
+   ===================================================================== */
+
+.music-noir-theme {
+  --sk-bg: #070707;
+  --sk-surface: #0d0d0d;
+  --sk-card: #141414;
+  --sk-inset: #1c1c1c;
+  --sk-hover: #2b2b2b;
+  --sk-ink: #f4f4ef;
+  --sk-muted: #b8b8b0;
+  --sk-primary: #ffffff;
+  --sk-accent: #f4f4ef;
+  --sk-accent-ink: #050505;
+  --sk-dark: #262626;
+  --sk-dark-ink: #f4f4ef;
+  --sk-badge: #202020;
+  --sk-badge-ink: #f4f4ef;
+  --sk-border: #f4f4ef;
+  --sk-border-soft: rgba(244, 244, 239, 0.22);
+  --sk-border-mid: rgba(244, 244, 239, 0.5);
+  --sk-shadow: 3px 3px 0 0 #f4f4ef;
+  --sk-font: 'IBM Plex Mono', 'Courier New', monospace;
+  --sk-display: 'Bangers', 'Impact', sans-serif;
+  --sk-radius: 0px;
+  --sk-bw: 2px;
+}
+
+.music-folie-theme {
+  --sk-bg: #fbfbf8;
+  --sk-surface: #fbfbf8;
+  --sk-card: #ffffff;
+  --sk-inset: #f0f0ea;
+  --sk-hover: #e8e5dd;
+  --sk-ink: #111111;
+  --sk-muted: #5c5c57;
+  --sk-primary: #c40500;
+  --sk-accent: #e10600;
+  --sk-accent-ink: #ffffff;
+  --sk-dark: #111111;
+  --sk-dark-ink: #ffffff;
+  --sk-badge: #f0f0ea;
+  --sk-badge-ink: #111111;
+  --sk-border: #111111;
+  --sk-border-soft: rgba(17, 17, 17, 0.2);
+  --sk-border-mid: rgba(17, 17, 17, 0.45);
+  --sk-shadow: none;
+  --sk-font: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --sk-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --sk-radius: 0px;
+  --sk-bw: 1px;
+}
+
+.music-neon-theme {
+  --sk-bg: #07040f;
+  --sk-surface: #0c0720;
+  --sk-card: #120a2b;
+  --sk-inset: #1a1040;
+  --sk-hover: #271758;
+  --sk-ink: #f6ecff;
+  --sk-muted: #c3adea;
+  --sk-primary: #3df5ff;
+  --sk-accent: #ff2bd6;
+  --sk-accent-ink: #14001c;
+  --sk-dark: #1f1250;
+  --sk-dark-ink: #7df9ff;
+  --sk-badge: #1a0f3d;
+  --sk-badge-ink: #8ffbff;
+  --sk-border: #a65bff;
+  --sk-border-soft: rgba(166, 91, 255, 0.28);
+  --sk-border-mid: rgba(166, 91, 255, 0.6);
+  --sk-shadow: 0 0 10px rgba(255, 43, 214, 0.42);
+  --sk-font: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --sk-display: 'Tilt Neon', 'Space Grotesk', sans-serif;
+  --sk-radius: 12px;
+  --sk-bw: 1px;
+}
+
+.music-nerv-theme {
+  --sk-bg: #060403;
+  --sk-surface: #0a0603;
+  --sk-card: #120a04;
+  --sk-inset: #1d1208;
+  --sk-hover: #2b1a0a;
+  --sk-ink: #ff9a2e;
+  --sk-muted: #d98324;
+  --sk-primary: #9dff3a;
+  --sk-accent: #ff7a00;
+  --sk-accent-ink: #050302;
+  --sk-dark: #2a1450;
+  --sk-dark-ink: #9dff3a;
+  --sk-badge: #1f1206;
+  --sk-badge-ink: #ffa94d;
+  --sk-border: #ff7a00;
+  --sk-border-soft: rgba(255, 122, 0, 0.3);
+  --sk-border-mid: rgba(255, 122, 0, 0.6);
+  --sk-shadow: 3px 3px 0 0 #6b3300;
+  --sk-font: 'IBM Plex Mono', 'Space Grotesk', monospace;
+  --sk-display: 'Oswald', 'Space Grotesk', sans-serif;
+  --sk-radius: 0px;
+  --sk-bw: 2px;
+}
+
+:is(.music-noir-theme, .music-folie-theme, .music-neon-theme, .music-nerv-theme, .music-custom-forge-theme) {
+  background-color: var(--sk-bg) !important;
+  color: var(--sk-ink) !important;
+  font-family: var(--sk-font) !important;
+  font-variant-numeric: tabular-nums;
+
+  & :is(h1, h2, h3, .font-black) {
+    font-family: var(--sk-display);
+  }
+
+  & .bg-\[\#fcf9f4\],
+  & .bg-\[\#fcf9f4\]\/95,
+  & .bg-\[\#e8e3d9\] {
+    background-color: var(--sk-surface) !important;
+    color: var(--sk-ink) !important;
+  }
+  & .bg-white {
+    background-color: var(--sk-card) !important;
+    color: var(--sk-ink) !important;
+  }
+  & .bg-\[\#f6f3ee\] {
+    background-color: var(--sk-inset) !important;
+    color: var(--sk-ink) !important;
+  }
+  & .hover\:bg-\[\#f6f3ee\]:hover {
+    background-color: var(--sk-hover) !important;
+    color: var(--sk-ink) !important;
+  }
+
+  & .bg-\[\#1c1c19\],
+  & .bg-\[\#1c1c19\] *,
+  & .bg-\[\#0f4369\],
+  & .bg-\[\#0f4369\] *,
+  & .bg-rose-400,
+  & .bg-rose-400 *,
+  & .bg-rose-500,
+  & .bg-rose-500 * {
+    background-color: var(--sk-dark) !important;
+    color: var(--sk-dark-ink) !important;
+  }
+
+  & .text-\[\#1c1c19\] {
+    color: var(--sk-ink) !important;
+  }
+  & .text-\[\#5c5a53\],
+  & .text-\[\#8b877d\] {
+    color: var(--sk-muted) !important;
+  }
+  & .text-\[\#0f4369\] {
+    color: var(--sk-primary) !important;
+  }
+
+  /* Highlighted / accent surfaces */
+  & :is(
+      .bg-\[\#ffdc73\],
+      .hover\:bg-\[\#ffdc73\]:hover,
+      .bg-amber-300,
+      .hover\:bg-amber-300:hover,
+      .bg-emerald-400,
+      .hover\:bg-emerald-300:hover,
+      .bg-emerald-300,
+      .bg-gradient-to-br
+    ) {
+    background-color: var(--sk-accent) !important;
+    background-image: none !important;
+    color: var(--sk-accent-ink) !important;
+  }
+  & :is(
+      .bg-\[\#ffdc73\],
+      .hover\:bg-\[\#ffdc73\]:hover,
+      .bg-amber-300,
+      .hover\:bg-amber-300:hover,
+      .bg-emerald-400,
+      .hover\:bg-emerald-300:hover,
+      .bg-emerald-300,
+      .bg-gradient-to-br
+    ) * {
+    color: var(--sk-accent-ink) !important;
+  }
+
+  /* Pastel badges */
+  & :is(
+      .bg-amber-200,
+      .bg-amber-100,
+      .bg-emerald-200,
+      .bg-rose-200,
+      .hover\:bg-rose-200:hover,
+      .bg-rose-100,
+      .bg-sky-300,
+      .bg-sky-100,
+      .bg-violet-100,
+      .bg-teal-100,
+      .bg-lime-100,
+      .bg-orange-100,
+      .bg-fuchsia-100,
+      .bg-indigo-100,
+      .bg-emerald-100
+    ) {
+    background-color: var(--sk-badge) !important;
+    color: var(--sk-badge-ink) !important;
+  }
+  & :is(
+      .bg-amber-200,
+      .bg-amber-100,
+      .bg-emerald-200,
+      .bg-rose-200,
+      .hover\:bg-rose-200:hover,
+      .bg-rose-100,
+      .bg-sky-300,
+      .bg-sky-100,
+      .bg-violet-100,
+      .bg-teal-100,
+      .bg-lime-100,
+      .bg-orange-100,
+      .bg-fuchsia-100,
+      .bg-indigo-100,
+      .bg-emerald-100
+    ) * {
+    color: var(--sk-badge-ink) !important;
+  }
+
+  /* Nested contrast repairs */
+  & :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) :is(.bg-white, .bg-white *) {
+    background-color: var(--sk-card) !important;
+    color: var(--sk-ink) !important;
+  }
+  & :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white:hover,
+  & :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) .bg-white:hover * {
+    background-color: var(--sk-hover) !important;
+    color: var(--sk-ink) !important;
+  }
+  & :is(.bg-\[\#ffdc73\], .bg-gradient-to-br) :is(.bg-\[\#1c1c19\], .bg-\[\#1c1c19\] *) {
+    background-color: var(--sk-card) !important;
+    color: var(--sk-ink) !important;
+  }
+  & :is(.bg-rose-100, .bg-emerald-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500),
+  & :is(.bg-rose-100, .bg-emerald-100) :is(.bg-\[\#1c1c19\], .bg-\[\#0f4369\], .bg-rose-500) * {
+    background-color: var(--sk-dark) !important;
+    color: var(--sk-dark-ink) !important;
+  }
+
+  & .bg-\[\#ffdc73\]\/35,
+  & .bg-\[\#ffdc73\]\/25 {
+    background-color: var(--sk-border-soft) !important;
+  }
+
+  /* Borders & shadows */
+  & .border-\[\#1c1c19\] {
+    border-color: var(--sk-border) !important;
+  }
+  & .border-\[\#1c1c19\]\/15 {
+    border-color: var(--sk-border-soft) !important;
+  }
+  & .border-\[\#1c1c19\]\/40 {
+    border-color: var(--sk-border-mid) !important;
+  }
+  & .border-2 {
+    border-width: var(--sk-bw) !important;
+  }
+  & .border-\[3px\] {
+    border-width: calc(var(--sk-bw) + 1px) !important;
+  }
+  & .shadow-\[2px_2px_0_0_\#1c1c19\],
+  & .shadow-\[3px_3px_0_0_\#1c1c19\],
+  & .shadow-\[4px_4px_0_0_\#1c1c19\],
+  & .shadow-\[5px_5px_0_0_\#1c1c19\],
+  & .shadow-\[6px_6px_0_0_\#1c1c19\],
+  & .shadow-\[8px_8px_0_0_\#1c1c19\] {
+    box-shadow: var(--sk-shadow) !important;
+  }
+  & :is(aside > div, main, .bg-white, .bg-\[\#f6f3ee\], button, input, select, textarea) {
+    border-radius: var(--sk-radius);
+  }
+
+  & input,
+  & textarea,
+  & select:not(.bg-\[\#ffdc73\]) {
+    background-color: var(--sk-inset) !important;
+    color: var(--sk-ink) !important;
+    border-color: var(--sk-border) !important;
+  }
+  & select option {
+    background-color: var(--sk-card);
+    color: var(--sk-ink);
+  }
+  & input::placeholder,
+  & textarea::placeholder {
+    color: var(--sk-muted) !important;
+    opacity: 0.85;
+  }
+  & button {
+    transition: transform 140ms ease, background-color 140ms ease, color 140ms ease,
+      box-shadow 160ms ease;
+  }
+}
+
+/* ---------- view-change transitions: one signature per skin ---------- */
+@keyframes noirCut {
+  0% {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+    opacity: 0.4;
+  }
+  100% {
+    clip-path: polygon(0 0, 108% 0, 100% 100%, -8% 100%);
+    opacity: 1;
+  }
+}
+@keyframes folieDraw {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes neonOn {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  26% {
+    opacity: 0.2;
+  }
+  38% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes nervBoot {
+  0% {
+    clip-path: inset(49% 0 49% 0);
+    filter: brightness(2);
+  }
+  60% {
+    clip-path: inset(0 0 0 0);
+    filter: brightness(1.5);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    filter: none;
+  }
+}
+.music-noir-theme .skin-view-transition,
+.music-noir-theme .skin-panel-enter {
+  animation: noirCut 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.music-folie-theme .skin-view-transition,
+.music-folie-theme .skin-panel-enter {
+  animation: folieDraw 360ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.music-neon-theme .skin-view-transition,
+.music-neon-theme .skin-panel-enter {
+  animation: neonOn 520ms linear;
+}
+.music-nerv-theme .skin-view-transition,
+.music-nerv-theme .skin-panel-enter {
+  animation: nervBoot 380ms ease-out;
+}
+
+/* ============================ NOIR ============================ */
+.music-noir-theme {
+  background-image: radial-gradient(rgba(244, 244, 239, 0.07) 1px, transparent 1.4px) !important;
+  background-size: 6px 6px !important;
+}
+.music-noir-theme :is(h1, h2, h3, .font-black) {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.music-noir-theme img {
+  filter: grayscale(1) contrast(1.2);
+  transition: filter 200ms ease;
+}
+.music-noir-theme img:hover {
+  filter: grayscale(0.4) contrast(1.1);
+}
+.music-noir-theme svg.lucide {
+  stroke-width: 2.6px !important;
+  stroke-linejoin: miter !important;
+}
+.music-noir-theme :is(aside > div, main) {
+  box-shadow: 5px 5px 0 0 #f4f4ef !important;
+}
+.music-noir-theme button:hover:not(:disabled) {
+  transform: translate(-1px, -1px) rotate(-0.3deg);
+}
+
+.noir-panel {
+  border: 3px solid #f4f4ef;
+  background: #000;
+  box-shadow: 5px 5px 0 0 #f4f4ef;
+}
+.noir-tilt-a {
+  transform: rotate(-0.5deg);
+}
+.noir-tilt-b {
+  transform: rotate(0.6deg);
+}
+.noir-panel:hover {
+  animation: noirShake 280ms linear;
+}
+@keyframes noirShake {
+  0%, 100% { transform: rotate(-0.5deg) translate(0, 0); }
+  25% { transform: rotate(-0.5deg) translate(-2px, 1px); }
+  50% { transform: rotate(-0.5deg) translate(2px, -1px); }
+  75% { transform: rotate(-0.5deg) translate(-1px, -1px); }
+}
+.noir-halftone {
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.75) 1px, transparent 1.5px) 0 0 / 4px 4px;
+  -webkit-mask-image: linear-gradient(to top, #000, transparent 72%);
+  mask-image: linear-gradient(to top, #000, transparent 72%);
+}
+.noir-blinds {
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0 7px, transparent 7px 17px);
+  -webkit-mask-image: linear-gradient(100deg, transparent 18%, #000 45%, transparent 82%);
+  mask-image: linear-gradient(100deg, transparent 18%, #000 45%, transparent 82%);
+  animation: noirBlinds 10s ease-in-out infinite alternate;
+}
+@keyframes noirBlinds {
+  0% { background-position: 0 0; transform: translateX(-12%); }
+  100% { background-position: 0 14px; transform: translateX(14%); }
+}
+.noir-caption {
+  background: #f4f4ef;
+  color: #050505;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 11px;
+  padding: 2px 7px;
+  border: 2px solid #050505;
+}
+.noir-title {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: 42px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: #f4f4ef;
+  -webkit-text-stroke: 2px #000;
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 #000;
+  transform: rotate(-2deg);
+}
+.noir-pop {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: 32px;
+  color: #050505;
+  background: #f4f4ef;
+  padding: 6px 18px;
+  clip-path: polygon(50% 0, 62% 18%, 84% 6%, 80% 30%, 100% 36%, 82% 52%, 96% 72%, 72% 70%, 66% 94%, 50% 76%, 34% 96%, 28% 70%, 4% 74%, 18% 52%, 0 34%, 20% 30%, 16% 6%, 38% 18%);
+  animation: noirPop 900ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes noirPop {
+  0% { transform: scale(0.2) rotate(-18deg); opacity: 0; }
+  35% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-3deg); opacity: 0; }
+}
+.noir-bubble {
+  position: relative;
+  background: #f4f4ef;
+  color: #050505;
+  border: 3px solid #050505;
+  box-shadow: 0 0 0 2px #f4f4ef;
+  border-radius: 26px;
+  padding: 8px 14px 9px;
+}
+.noir-bubble::after {
+  content: '';
+  position: absolute;
+  left: 26px;
+  bottom: -17px;
+  border-width: 16px 10px 0 4px;
+  border-style: solid;
+  border-color: #f4f4ef transparent transparent transparent;
+}
+.noir-bubble-text {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.2;
+  color: #050505 !important;
+}
+.noir-bubble-sub {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 11px;
+  color: #3b3b3b !important;
+}
+.noir-case-box {
+  margin-top: 8px;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 11px;
+  border: 2px dashed rgba(244, 244, 239, 0.6);
+  padding: 4px 8px;
+  color: #f4f4ef;
+}
+.noir-action {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  background: #f4f4ef !important;
+  color: #050505 !important;
+  border: 3px solid #050505 !important;
+  box-shadow: 0 0 0 2px #f4f4ef, 4px 4px 0 2px #f4f4ef !important;
+  padding: 5px 10px;
+}
+.noir-action:hover:not(:disabled) {
+  transform: rotate(-1.6deg) scale(1.03) !important;
+  background: #ffffff !important;
+}
+.noir-action:active:not(:disabled) {
+  transform: translate(3px, 3px) !important;
+  box-shadow: 0 0 0 2px #f4f4ef !important;
+}
+
+/* ============================ FOLIE ============================ */
+.music-folie-theme {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.2) 0.7px, transparent 0.9px) !important;
+  background-size: 24px 24px !important;
+}
+.music-folie-theme :is(h1, h2, h3, .font-black) {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.music-folie-theme img {
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 240ms ease;
+}
+.music-folie-theme img:hover {
+  filter: grayscale(0);
+}
+.music-folie-theme svg.lucide {
+  stroke-width: 1.15px !important;
+  stroke-linecap: square !important;
+}
+.music-folie-theme aside button:hover:not(:disabled) {
+  box-shadow: inset 3px 0 0 #e10600 !important;
+  transform: translateX(2px);
+}
+.music-folie-theme :is(aside > div, main) {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+}
+.folie-kicker {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c40500 !important;
+  font-weight: 600;
+}
+.folie-title {
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: #111 !important;
+}
+.folie-dot {
+  color: #e10600;
+}
+.folie-now {
+  font-size: 12px;
+  color: #5c5c57 !important;
+  margin-top: 4px;
+}
+.folie-stats {
+  border-bottom: 1px solid #111;
+}
+.folie-stat {
+  padding: 6px 10px;
+  border-left: 1px solid #111;
+  transition: background-color 160ms ease;
+}
+.folie-stat:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.folie-stat p {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: #5c5c57 !important;
+}
+.folie-stat strong {
+  font-size: 17px;
+  font-weight: 500;
+  color: #111 !important;
+}
+.folie-stat:hover strong {
+  color: #e10600 !important;
+}
+.folie-cube [class^='folie-p'] {
+  transition: transform 520ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.folie-cube:hover .folie-p1 { transform: translate(0, -5px); }
+.folie-cube:hover .folie-p2 { transform: translate(-4px, 2px); }
+.folie-cube:hover .folie-p3 { transform: translate(4px, 2px); }
+.folie-cube:hover .folie-p4 { transform: translate(-4px, 0); }
+.folie-cube:hover .folie-p5 { transform: translate(3px, -4px); }
+.folie-cube:hover .folie-p6 { transform: scale(1.06); }
+.folie-cube.is-playing .folie-p1 { animation: folieLift 2.6s ease-in-out infinite; }
+.folie-cube.is-playing .folie-p4 { animation: folieLift 2.6s ease-in-out infinite reverse; }
+.folie-cube.is-playing .folie-p5 { animation: folieLift 2.6s ease-in-out 0.4s infinite; }
+@keyframes folieLift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* ============================ NEON ============================ */
+.music-neon-theme {
+  background-image: radial-gradient(
+    560px circle at var(--skin-mx) var(--skin-my),
+    rgba(255, 43, 214, 0.11),
+    transparent 70%
+  ) !important;
+}
+.music-neon-theme :is(h1, h2, h3, .font-black) {
+  font-weight: 400;
+  text-shadow: 0 0 8px rgba(61, 245, 255, 0.55);
+}
+.music-neon-theme :is(aside > div, main) {
+  border-color: #a65bff !important;
+  box-shadow: 0 0 14px rgba(166, 91, 255, 0.4), inset 0 0 18px rgba(255, 43, 214, 0.08) !important;
+}
+.music-neon-theme button:hover:not(:disabled) {
+  box-shadow: 0 0 12px rgba(255, 43, 214, 0.65) !important;
+  transform: translateY(-1px);
+}
+.music-neon-theme img {
+  filter: saturate(1.35) contrast(1.05);
+}
+.music-neon-theme svg.lucide {
+  stroke-width: 1.8px !important;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.neon-frame {
+  border: 1px solid #a65bff;
+  box-shadow: 0 0 14px rgba(166, 91, 255, 0.45), inset 0 0 18px rgba(255, 43, 214, 0.15);
+  background: #07040f;
+  border-radius: 14px;
+}
+.neon-sign {
+  display: inline-flex;
+  font-family: 'Tilt Neon', 'Space Grotesk', sans-serif;
+  font-size: 34px;
+  line-height: 1;
+  background: none !important;
+  border: 0 !important;
+  padding: 0;
+  cursor: pointer;
+}
+.neon-letter {
+  display: inline-block;
+  color: #ff9ff0;
+  text-shadow: 0 0 6px rgba(255, 43, 214, 0.6);
+  transition: color 300ms ease, text-shadow 300ms ease;
+}
+.neon-letter.is-on {
+  color: #ffe3fb;
+  text-shadow: 0 0 4px #ff2bd6, 0 0 11px #ff2bd6, 0 0 24px #ff2bd6, 0 0 42px #b0159a;
+  animation: neonHum 4s ease-in-out infinite;
+}
+.neon-letter.is-buzz.is-on {
+  animation: neonFlicker 3.4s linear infinite;
+}
+@keyframes neonHum {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.88; }
+}
+@keyframes neonFlicker {
+  0%, 17%, 22%, 25%, 54%, 58%, 100% { opacity: 1; }
+  19%, 24%, 56% { opacity: 0.3; }
+}
+.neon-onair {
+  font-family: 'Tilt Neon', 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  padding: 2px 10px;
+  border: 2px solid #19e3ff;
+  border-radius: 6px;
+  color: #8ffbff;
+  text-shadow: 0 0 8px #19e3ff;
+  box-shadow: 0 0 8px #19e3ff, inset 0 0 6px rgba(25, 227, 255, 0.45);
+}
+.neon-onair.is-on {
+  color: #ffb3b3;
+  border-color: #ff3b5c;
+  text-shadow: 0 0 8px #ff3b5c;
+  box-shadow: 0 0 10px #ff3b5c, inset 0 0 6px rgba(255, 59, 92, 0.5);
+  animation: neonPulse 1.4s ease-in-out infinite;
+}
+@keyframes neonPulse {
+  0%, 100% { box-shadow: 0 0 6px #ff3b5c, inset 0 0 4px rgba(255, 59, 92, 0.4); }
+  50% { box-shadow: 0 0 16px #ff3b5c, inset 0 0 9px rgba(255, 59, 92, 0.7); }
+}
+.neon-track {
+  font-size: 12px;
+  color: #8ffbff !important;
+  text-shadow: 0 0 6px rgba(25, 227, 255, 0.7);
+}
+
+/* ============================ NERV ============================ */
+.music-nerv-theme {
+  background-color: #160902 !important;
+  background-image:
+    radial-gradient(
+      540px circle at var(--skin-mx, 50vw) var(--skin-my, 50vh),
+      rgba(255, 140, 26, 0.16),
+      transparent 70%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23ff7a00' stroke-opacity='0.28' stroke-width='1.5'%3E%3Cpath d='M28 0L56 16.33V49L28 65.33L0 49V16.33Z'/%3E%3Cpath d='M28 32.67L56 49V81.67L28 98L0 81.67V49Z'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-size: 100% 100%, 56px 98px !important;
+}
+.music-nerv-theme > div.bg-\[\#fcf9f4\] {
+  background-color: rgba(10, 4, 1, 0.72) !important;
+}
+.music-nerv-theme header.sticky {
+  background-color: rgba(12, 5, 2, 0.94) !important;
+  border-color: #ff7a00 !important;
+}
+.music-nerv-theme .nerv-hud-card {
+  background-color: rgba(13, 6, 2, 0.93) !important;
+  border: 1px solid #ff7a00 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 122, 0, 0.18),
+    0 0 14px rgba(255, 122, 0, 0.14) !important;
+}
+.music-nerv-theme .nerv-7seg {
+  font-family: 'VT323', 'IBM Plex Mono', monospace !important;
+  text-shadow: 0 0 12px rgba(255, 140, 26, 0.65);
+}
+.music-nerv-theme .nerv-borderline-strip {
+  background: repeating-linear-gradient(
+    -32deg,
+    #7bf5be 0px,
+    #7bf5be 12px,
+    #060403 12px,
+    #060403 18px,
+    #991b1b 18px,
+    #991b1b 30px,
+    #060403 30px,
+    #060403 36px
+  ) !important;
+}
+.music-nerv-theme :is(h1, h2, h3, .font-black) {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.music-nerv-theme :is(
+  .text-emerald-700,
+  .text-emerald-600,
+  .text-teal-700,
+  .text-cyan-700,
+  .text-green-700
+) {
+  color: #9dff3a !important;
+}
+.music-nerv-theme :is(
+  .text-amber-600,
+  .text-amber-700,
+  .text-indigo-600,
+  .text-purple-700,
+  .text-rose-600,
+  .text-blue-600
+) {
+  color: #ff9a2e !important;
+}
+.music-nerv-theme img {
+  filter: grayscale(0.7) sepia(0.6) saturate(1.8) hue-rotate(-12deg) contrast(1.1);
+  transition: filter 220ms ease;
+}
+.music-nerv-theme img:hover {
+  filter: grayscale(0.3) sepia(0.4) saturate(1.5) contrast(1.05);
+}
+.music-nerv-theme svg.lucide {
+  stroke-width: 1.65px !important;
+  stroke-linecap: square !important;
+  stroke-linejoin: miter !important;
+  filter: drop-shadow(0 0 2.5px currentColor);
+}
+.music-nerv-theme .nerv-wordmark {
+  font-family: 'Shippori Mincho B1', serif !important;
+  font-weight: 800;
+}
+.music-nerv-theme aside button:hover:not(:disabled) {
+  box-shadow: inset 4px 0 0 #ff7a00 !important;
+}
+.nerv-deck {
+  border: 2px solid #ff7a00;
+  background: #060403;
+  padding: 10px;
+  box-shadow: inset 0 0 0 3px #060403, inset 0 0 0 4px rgba(255, 122, 0, 0.45);
+}
+.nerv-wordmark {
+  font-family: 'Shippori Mincho B1', serif;
+  font-weight: 800;
+  font-size: 28px;
+  color: #ff7a00 !important;
+  letter-spacing: 0.06em;
+}
+.nerv-brand svg {
+  color: #ff7a00;
+}
+.nerv-tiny {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: #d98324 !important;
+  font-weight: 700;
+}
+.nerv-clock {
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: #ff9a2e !important;
+  text-shadow: 0 0 10px rgba(255, 122, 0, 0.6);
+}
+.nerv-sync-num {
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.1;
+  color: #9dff3a !important;
+  text-shadow: 0 0 8px rgba(157, 255, 58, 0.5);
+}
+.nerv-cells span {
+  height: 8px;
+  background: #1d1208;
+  border: 1px solid rgba(255, 122, 0, 0.4);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+.nerv-cells span.is-lit {
+  background: #ff7a00;
+  box-shadow: 0 0 6px rgba(255, 122, 0, 0.8);
+}
+.nerv-warning {
+  padding: 3px;
+  border: 1px solid #ff7a00;
+  background: repeating-linear-gradient(-45deg, #ff7a00 0 10px, #060403 10px 20px);
+  background-size: 28.28px 28.28px;
+  animation: nervStripes 1.4s linear infinite;
+}
+.nerv-warning.is-sync {
+  animation-duration: 0.55s;
+}
+.nerv-warning span {
+  display: block;
+  margin: 0 18%;
+  padding: 2px 6px;
+  background: #060403;
+  color: #ff9a2e !important;
+  text-align: center;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+.nerv-warning.is-sync span {
+  color: #9dff3a !important;
+}
+.nerv-warning:not(.is-sync) span {
+  animation: nervBlink 1.1s steps(2, jump-none) infinite;
+}
+@keyframes nervStripes {
+  to { background-position: 28.28px 0; }
+}
+@keyframes nervBlink {
+  0% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+.nerv-graph {
+  border: 1px solid #ff7a00;
+  background: #050302;
+}
+.nerv-magi {
+  background: none !important;
+  border: 0 !important;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 200ms ease, filter 200ms ease;
+}
+.nerv-magi:hover {
+  transform: translateY(-2px) scale(1.04);
+  filter: drop-shadow(0 0 8px rgba(255, 122, 0, 0.7));
+}
+.nerv-magi.is-ok {
+  animation: nervMagiPulse 2.4s ease-in-out infinite;
+}
+@keyframes nervMagiPulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 122, 0, 0.4)); }
+  50% { filter: drop-shadow(0 0 9px rgba(255, 122, 0, 0.85)); }
+}
+.nerv-verdict {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  color: #ff9a2e !important;
+  text-align: center;
+  border-top: 1px solid rgba(255, 122, 0, 0.4);
+  padding-top: 3px;
+}
+.nerv-line {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #ff9a2e !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noir-blinds,
+  .noir-pop,
+  .neon-letter,
+  .neon-onair,
+  .nerv-warning,
+  .nerv-magi,
+  .folie-cube [class^='folie-p'] {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   BOTTOM PLAYER DOCK & MOBILE DOCK STYLING ACROSS ALL SKINS
+   ===================================================================== */
+
+/* Retro-Ko Dock */
+.music-retro-ko-theme :is(.music-dock-bar, .music-mobile-nav-dock) {
+  background-color: var(--retro-lcd-card) !important;
+  background-image:
+    linear-gradient(to right, rgba(25, 31, 21, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 31, 21, 0.06) 1px, transparent 1px) !important;
+  background-size: 3px 3px !important;
+}
+.music-retro-ko-theme .music-mobile-dock {
+  background-color: var(--retro-lcd-card) !important;
+  border-radius: 6px !important;
+  box-shadow: 2px 2px 0 0 var(--retro-lcd-ink) !important;
+}
+.music-retro-ko-theme :is(.music-dock-progress-track, .music-dock-volume-track) {
+  background-color: var(--retro-lcd-inset) !important;
+  border-color: var(--retro-lcd-ink) !important;
+}
+.music-retro-ko-theme :is(.music-dock-progress-fill, .music-dock-volume-fill) {
+  background-color: var(--retro-lcd-dark) !important;
+}
+.music-retro-ko-theme .music-dock-progress-thumb {
+  background-color: var(--retro-lcd-inv-text) !important;
+  border-color: var(--retro-lcd-ink) !important;
+}
+
+/* Aeonik Fono Dock */
+.music-aeonik-fono-theme :is(.music-dock-bar, .music-mobile-nav-dock) {
+  background-color: #eaede5 !important;
+  border-top: 1px solid #1e201b !important;
+  border-radius: 0 !important;
+}
+.music-aeonik-fono-theme .music-mobile-dock {
+  background-color: #eaede5 !important;
+  border: 1px solid #1e201b !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+.music-aeonik-fono-theme .music-dock-play-btn {
+  border-radius: 9999px !important;
+}
+.music-aeonik-fono-theme :is(.music-dock-progress-track, .music-dock-volume-track) {
+  background-color: #d6dbd0 !important;
+  border-color: #1e201b !important;
+  border-width: 1px !important;
+  border-radius: 9999px !important;
+}
+.music-aeonik-fono-theme :is(.music-dock-progress-fill, .music-dock-volume-fill) {
+  background-color: #191b17 !important;
+}
+.music-aeonik-fono-theme .music-dock-progress-thumb {
+  background-color: #eaede5 !important;
+  border-color: #191b17 !important;
+  border-radius: 9999px !important;
+}
+
+/* GRiD Amber Dock */
+.music-grid-amber-theme :is(.music-dock-bar, .music-mobile-nav-dock) {
+  background-color: #090702 !important;
+  border-top: 1px solid #e8b532 !important;
+  box-shadow: 0 -4px 14px rgba(242, 191, 56, 0.08) !important;
+}
+.music-grid-amber-theme .music-mobile-dock {
+  background-color: #090702 !important;
+  border: 1px solid #e8b532 !important;
+}
+.music-grid-amber-theme :is(.music-dock-progress-track, .music-dock-volume-track) {
+  background-color: #161104 !important;
+  border-color: #e8b532 !important;
+}
+.music-grid-amber-theme :is(.music-dock-progress-fill, .music-dock-volume-fill) {
+  background-color: #f2bf38 !important;
+  box-shadow: 0 0 8px rgba(242, 191, 56, 0.55);
+}
+.music-grid-amber-theme .music-dock-progress-thumb {
+  background-color: #ffe28a !important;
+  border-color: #090702 !important;
+}
+
+/* Noir Comic Dock */
+.music-noir-theme :is(.music-dock-bar, .music-mobile-nav-dock) {
+  background-color: #0d0d0d !important;
+  border-top: 3px solid #f4f4ef !important;
+}
+.music-noir-theme .music-mobile-dock {
+  background-color: #0d0d0d !important;
+  border: 3px solid #f4f4ef !important;
+  box-shadow: 4px 4px 0 0 #f4f4ef !important;
+}
+.music-noir-theme :is(.music-dock-progress-track, .music-dock-volume-track) {
+  background-color: #1c1c1c !important;
+  border-color: #f4f4ef !important;
+}
+.music-noir-theme :is(.music-dock-progress-fill, .music-dock-volume-fill) {
+  background-color: #f4f4ef !important;
+}
+.music-noir-theme .music-dock-progress-thumb {
+  background-color: #ffffff !important;
+  border-color: #050505 !important;
+}
+
+/* Folie Tschumi Dock */
+.music-folie-theme :is(.music-dock-bar, .music-mobile-nav-dock) {
+  background-color: #fbfbf8 !important;
+  border-top: 1px solid #111111 !important;
+}
+.music-folie-theme .music-mobile-dock {
+  background-color: #fbfbf8 !important;
+  border: 1px solid #111111 !important;
+  box-shadow: none !important;
+}
+.music-folie-theme :is(.music-dock-progress-track, .music-dock-volume-track) {
+  background-color: #e8e5dd !important;
+  border-color: #111111 !important;
+}
+.music-folie-theme .music-dock-progress-fill {
+  background-color: #e10600 !important;
+}
+.music-folie-theme .music-dock-volume-fill {
+  background-color: #111111 !important;
+}
+.music-folie-theme .music-dock-progress-thumb {
+  background-color: #e10600 !important;
+  border-color: #111111 !important;
+}
+
+/* Neon Synthwave Dock */
+.music-neon-theme :is(.music-dock-bar, .music-mobile-nav-dock) {
+  background-color: #0b061d !important;
+  border-top: 1px solid #a65bff !important;
+  box-shadow: 0 -4px 18px rgba(166, 91, 255, 0.32) !important;
+  border-radius: 0 !important;
+}
+.music-neon-theme .music-mobile-dock {
+  background-color: #0b061d !important;
+  border: 1px solid #a65bff !important;
+  box-shadow: 0 0 14px rgba(255, 43, 214, 0.42) !important;
+}
+.music-neon-theme :is(.music-dock-progress-track, .music-dock-volume-track) {
+  background-color: #1a1040 !important;
+  border-color: #a65bff !important;
+  border-radius: 9999px !important;
+}
+.music-neon-theme .music-dock-progress-fill {
+  background-image: linear-gradient(90deg, #ff2bd6 0%, #19e3ff 100%) !important;
+  box-shadow: 0 0 10px rgba(25, 227, 255, 0.65);
+}
+.music-neon-theme .music-dock-volume-fill {
+  background-color: #19e3ff !important;
+  box-shadow: 0 0 8px rgba(25, 227, 255, 0.55);
+}
+.music-neon-theme .music-dock-progress-thumb {
+  background-color: #19e3ff !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 8px #19e3ff;
+  border-radius: 9999px !important;
+}
+
+/* NERV Evangelion Dock */
+.music-nerv-theme :is(.music-dock-bar, .music-mobile-nav-dock) {
+  background-color: #080402 !important;
+  border-top: 2px solid #ff7a00 !important;
+  box-shadow: inset 0 2px 0 0 #080402, inset 0 3px 0 0 rgba(255, 122, 0, 0.4) !important;
+}
+.music-nerv-theme .music-mobile-dock {
+  background-color: #080402 !important;
+  border: 2px solid #ff7a00 !important;
+  box-shadow: 3px 3px 0 0 #6b3300 !important;
+}
+.music-nerv-theme :is(.music-dock-progress-track, .music-dock-volume-track) {
+  background-color: #1d1208 !important;
+  border-color: #ff7a00 !important;
+}
+.music-nerv-theme .music-dock-progress-fill {
+  background-color: #9dff3a !important;
+  box-shadow: 0 0 8px rgba(157, 255, 58, 0.65);
+}
+.music-nerv-theme .music-dock-volume-fill {
+  background-color: #ff7a00 !important;
+  box-shadow: 0 0 6px rgba(255, 122, 0, 0.6);
+}
+.music-nerv-theme .music-dock-progress-thumb {
+  background-color: #ff7a00 !important;
+  border-color: #050302 !important;
+}
+
+/* =====================================================================
+   INSTANT FLOATING TOOLTIP FOR WEB MUSIC SKINS (0ms delay)
+   ===================================================================== */
+
+@keyframes webSkinTipPop {
+  0% { opacity: 0; transform: translateY(2px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.skin-floating-tooltip {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: none;
+  max-width: 260px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #1c1c19;
+  color: #fcf9f4;
+  border: 2px solid #1c1c19;
+  box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.35);
+  animation: webSkinTipPop 75ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.music-retro-ko-theme .skin-floating-tooltip {
+  background: var(--retro-lcd-dark, #272d21);
+  color: var(--retro-lcd-inv-text, #cfd7c0);
+  border: 2px solid var(--retro-lcd-ink, #191f15);
+  border-radius: 4px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 9.5px;
+  box-shadow: inset 0 0 0 1px var(--retro-lcd-bg, #9ca38c), 2px 2px 0 0 var(--retro-lcd-ink, #191f15);
+}
+
+.music-aeonik-fono-theme .skin-floating-tooltip {
+  background: #191b17;
+  color: #eaede5;
+  border: 1px solid #191b17;
+  border-radius: 9999px;
+  padding: 4px 11px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  box-shadow: none;
+}
+
+.music-grid-amber-theme .skin-floating-tooltip {
+  background: #f2bf38;
+  color: #080601;
+  border: 1px solid #e8b532;
+  font-family: 'VT323', monospace;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 10px rgba(242, 191, 56, 0.5);
+}
+
+.music-noir-theme .skin-floating-tooltip {
+  background: #f4f4ef;
+  color: #050505;
+  border: 2px solid #050505;
+  font-family: 'IBM Plex Mono', monospace;
+  box-shadow: 2px 2px 0 0 #050505, 4px 4px 0 0 #f4f4ef;
+  transform: rotate(-1deg);
+}
+
+.music-folie-theme .skin-floating-tooltip {
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid #111111;
+  border-left: 3px solid #e10600;
+  font-family: 'Space Grotesk', sans-serif;
+  box-shadow: none;
+}
+
+.music-neon-theme .skin-floating-tooltip {
+  background: #0b061d;
+  color: #8ffbff;
+  border: 1px solid #ff2bd6;
+  border-radius: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  text-shadow: 0 0 6px rgba(25, 227, 255, 0.75);
+  box-shadow: 0 0 12px rgba(255, 43, 214, 0.55);
+}
+
+.music-nerv-theme .skin-floating-tooltip {
+  background: #060403;
+  color: #9dff3a;
+  border: 1px solid #ff7a00;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  box-shadow: 0 0 10px rgba(255, 122, 0, 0.45);
+}
+
+.music-retro-theme .skin-floating-tooltip {
+  background: #e6e2d6;
+  color: #181816;
+  border: 2px solid #2c2b27;
+  box-shadow: inset 1px 1px 0 0 #ffffff, 2px 2px 0 0 #1e4645;
+}
+
+/* =====================================================================
+   DOCUMENT EDITOR (/doc/:id), DOCUMENT VIEWER (/view, /viewMaster)
+   & PORTALED MODALS — UNIFIED SKIN ENGINE
+   Supports: Noir, Folie, Neon, NERV, Retro-Ko, Aeonik Fono, GRiD 87,
+             Retro OS, Base (default), and Custom Forged Skins.
+   ===================================================================== */
+
+:is(.doc-editor-shell, .doc-viewer-shell, .doc-skin-portal).music-retro-ko-theme {
+  --sk-bg: var(--retro-lcd-bg, #9ca38c);
+  --sk-surface: var(--retro-lcd-surface, #a4ab93);
+  --sk-card: var(--retro-lcd-card, #aeb59d);
+  --sk-inset: var(--retro-lcd-inset, #919881);
+  --sk-hover: var(--retro-lcd-hover, #868d76);
+  --sk-ink: var(--retro-lcd-ink, #191f15);
+  --sk-muted: var(--retro-lcd-muted, #383f30);
+  --sk-primary: var(--retro-lcd-ink, #191f15);
+  --sk-accent: var(--retro-lcd-dark, #272d21);
+  --sk-accent-ink: var(--retro-lcd-inv-text, #cfd7c0);
+  --sk-dark: var(--retro-lcd-dark, #272d21);
+  --sk-dark-ink: var(--retro-lcd-inv-text, #cfd7c0);
+  --sk-badge: var(--retro-lcd-inset, #919881);
+  --sk-badge-ink: var(--retro-lcd-ink, #191f15);
+  --sk-border: var(--retro-lcd-ink, #191f15);
+  --sk-border-soft: rgba(25, 31, 21, 0.24);
+  --sk-border-mid: rgba(25, 31, 21, 0.48);
+  --sk-shadow: 0 2px 0 0 var(--retro-lcd-ink, #191f15);
+  --sk-font: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
+  --sk-display: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
+  --sk-radius: 6px;
+  --sk-bw: 2px;
+}
+
+:is(.doc-editor-shell, .doc-viewer-shell, .doc-skin-portal).music-aeonik-fono-theme {
+  --sk-bg: #eaede5;
+  --sk-surface: #eaede5;
+  --sk-card: #eaede5;
+  --sk-inset: #e2e6dc;
+  --sk-hover: #d5dbcd;
+  --sk-ink: #191b17;
+  --sk-muted: #52564c;
+  --sk-primary: #191b17;
+  --sk-accent: #191b17;
+  --sk-accent-ink: #eaede5;
+  --sk-dark: #191b17;
+  --sk-dark-ink: #eaede5;
+  --sk-badge: #dfe3d8;
+  --sk-badge-ink: #191b17;
+  --sk-border: #1e201b;
+  --sk-border-soft: rgba(30, 32, 27, 0.18);
+  --sk-border-mid: rgba(30, 32, 27, 0.36);
+  --sk-shadow: none;
+  --sk-font: 'IBM Plex Mono', 'Space Grotesk', monospace;
+  --sk-display: 'IBM Plex Mono', 'Space Grotesk', monospace;
+  --sk-radius: 14px;
+  --sk-bw: 1px;
+}
+
+:is(.doc-editor-shell, .doc-viewer-shell, .doc-skin-portal).music-grid-amber-theme {
+  --sk-bg: #080601;
+  --sk-surface: #090702;
+  --sk-card: #0d0a03;
+  --sk-inset: #161104;
+  --sk-hover: #241b07;
+  --sk-ink: #f6c445;
+  --sk-muted: #d4a434;
+  --sk-primary: #f6c445;
+  --sk-accent: #f2bf38;
+  --sk-accent-ink: #080601;
+  --sk-dark: #1f1806;
+  --sk-dark-ink: #f6c445;
+  --sk-badge: #191305;
+  --sk-badge-ink: #f6c445;
+  --sk-border: #e8b532;
+  --sk-border-soft: rgba(232, 181, 50, 0.28);
+  --sk-border-mid: rgba(232, 181, 50, 0.55);
+  --sk-shadow: none;
+  --sk-font: 'VT323', 'IBM Plex Mono', monospace;
+  --sk-display: 'VT323', 'IBM Plex Mono', monospace;
+  --sk-radius: 0px;
+  --sk-bw: 1px;
+}
+
+:is(.doc-editor-shell, .doc-viewer-shell, .doc-skin-portal).music-retro-theme {
+  --sk-bg: #235250;
+  --sk-surface: #d4cfc2;
+  --sk-card: #e6e2d6;
+  --sk-inset: #cbc5b6;
+  --sk-hover: #c0b9a8;
+  --sk-ink: #181816;
+  --sk-muted: #4b473e;
+  --sk-primary: #1d4f82;
+  --sk-accent: #1d4f82;
+  --sk-accent-ink: #ffffff;
+  --sk-dark: #1e4645;
+  --sk-dark-ink: #f7f5ee;
+  --sk-badge: #cbc5b6;
+  --sk-badge-ink: #181816;
+  --sk-border: #2c2b27;
+  --sk-border-soft: rgba(44, 43, 39, 0.22);
+  --sk-border-mid: rgba(44, 43, 39, 0.45);
+  --sk-shadow: inset 1.5px 1.5px 0 0 #f7f5ee, inset -1.5px -1.5px 0 0 #7b7669, 2px 2px 0 0 #1e4645;
+  --sk-font: 'Space Grotesk', sans-serif;
+  --sk-display: 'Space Grotesk', sans-serif;
+  --sk-radius: 0px;
+  --sk-bw: 2px;
+}
+
+/* Keep portaled modal backdrops translucent instead of solid --sk-bg */
+.doc-skin-portal:is(
+  .music-noir-theme,
+  .music-folie-theme,
+  .music-neon-theme,
+  .music-nerv-theme,
+  .music-retro-ko-theme,
+  .music-aeonik-fono-theme,
+  .music-grid-amber-theme,
+  .music-retro-theme,
+  .music-custom-forge-theme
+) {
+  background-color: rgba(0, 0, 0, 0.72) !important;
+  background-image: none !important;
+}
+
+
+/* =====================================================================
+   PROYECTO CAFÉ RADIO — SKIN ÚNICO OFICIAL (.music-proyecto-cafe-theme)
+   Estética neo-brutalista cálida de cafetería + estudio de radio:
+   - Fondo crema tostado (#F5F0E1) + tarjetas pergamino (#FFFDF7)
+   - Tinta espresso profunda (#1F2937 / #2A1E17)
+   - Verde On-Air (#1DB954) + crema/ámbar (#F4D06F / #D97706)
+   - Bordes duros 2px + sombras offset 3px/4px
+   ===================================================================== */
+
+.music-proyecto-cafe-theme {
+  background-color: #f5f0e1;
+  background-image:
+    radial-gradient(rgba(62, 39, 35, 0.055) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: #1f2937;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+.music-proyecto-cafe-theme .bg-\[\#fcf9f4\],
+.music-proyecto-cafe-theme .bg-\[\#e8e3d9\] {
+  background-color: #f5f0e1 !important;
+}
+
+.music-proyecto-cafe-theme .bg-white {
+  background-color: #fffdf7 !important;
+}
+
+.music-proyecto-cafe-theme .bg-\[\#f6f3ee\] {
+  background-color: #ece4d0 !important;
+}
+
+.music-proyecto-cafe-theme .hover\:bg-\[\#f6f3ee\]:hover {
+  background-color: #e6dbc2 !important;
+}
+
+/* Primary dark buttons / bars -> Espresso Roast con texto crema */
+.music-proyecto-cafe-theme .bg-\[\#1c1c19\] {
+  background-color: #2a1e17 !important;
+  color: #fdf8ee !important;
+}
+
+/* Accents -> Verde Radio On-Air (#1DB954) */
+.music-proyecto-cafe-theme .bg-\[\#0f4369\] {
+  background-color: #1db954 !important;
+  color: #0b1f12 !important;
+}
+
+.music-proyecto-cafe-theme .text-\[\#0f4369\] {
+  color: #15803d !important;
+}
+
+/* Warm highlight badges -> Crema/Ámbar café */
+.music-proyecto-cafe-theme .bg-\[\#ffdc73\] {
+  background-color: #f4d06f !important;
+  color: #2a1e17 !important;
+}
+
+.music-proyecto-cafe-theme .bg-\[\#ffdc73\]\/35 {
+  background-color: rgba(244, 208, 111, 0.38) !important;
+}
+
+.music-proyecto-cafe-theme .bg-\[\#ffdc73\]\/25 {
+  background-color: rgba(244, 208, 111, 0.28) !important;
+}
+
+/* Text hierarchy */
+.music-proyecto-cafe-theme .text-\[\#1c1c19\] {
+  color: #1f2937 !important;
+}
+
+.music-proyecto-cafe-theme .text-\[\#5c5a53\],
+.music-proyecto-cafe-theme .text-\[\#8b877d\] {
+  color: #5c4a3d !important;
+}
+
+/* Crisp café borders & offset neo-brutalist shadows */
+.music-proyecto-cafe-theme .border-\[\#1c1c19\] {
+  border-color: #1f2937 !important;
+}
+
+.music-proyecto-cafe-theme .border-\[\#1c1c19\]\/15 {
+  border-color: rgba(31, 41, 55, 0.16) !important;
+}
+
+.music-proyecto-cafe-theme .border-\[\#1c1c19\]\/40 {
+  border-color: rgba(31, 41, 55, 0.38) !important;
+}
+
+.music-proyecto-cafe-theme .shadow-\[2px_2px_0_0_\#1c1c19\],
+.music-proyecto-cafe-theme .shadow-\[3px_3px_0_0_\#1c1c19\],
+.music-proyecto-cafe-theme .shadow-\[4px_4px_0_0_\#1c1c19\],
+.music-proyecto-cafe-theme .shadow-\[5px_5px_0_0_\#1c1c19\],
+.music-proyecto-cafe-theme .shadow-\[6px_6px_0_0_\#1c1c19\],
+.music-proyecto-cafe-theme .shadow-\[8px_8px_0_0_\#1c1c19\] {
+  box-shadow: 3px 3px 0 0 #2a1e17 !important;
+}
+
+/* Display titles carry First Bunny / Proyecto Café identity */
+.music-proyecto-cafe-theme h1,
+.music-proyecto-cafe-theme .pc-cafe-display {
+  font-family: 'First Bunny', 'Space Grotesk', sans-serif !important;
+  letter-spacing: 0.03em;
+}
+
+/* Inputs */
+.music-proyecto-cafe-theme input,
+.music-proyecto-cafe-theme textarea,
+.music-proyecto-cafe-theme select {
+  background-color: #fffdf7 !important;
+  color: #1f2937 !important;
+  border-color: #1f2937 !important;
+}
+
+.music-proyecto-cafe-theme input::placeholder,
+.music-proyecto-cafe-theme textarea::placeholder {
+  color: #7c6858 !important;
+}
+
+/* Active track glow bar */
+.music-proyecto-cafe-theme .pc-radio-on-air-pill {
+  background: #1db954;
+  color: #0b1f12;
+  border: 2px solid #1f2937;
+  box-shadow: 2px 2px 0 0 #1f2937;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

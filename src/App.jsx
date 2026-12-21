@@ -78,6 +78,7 @@ const BolsillosFinancieros = lazy(() => import('./body/views/ventaCompra/Bolsill
 
 const ProyectoRadio = lazy(() => import('./components/ProyectoRadio'));
 const RadioManager = lazy(() => import('./components/RadioManager'));
+const PublicDedicationView = lazy(() => import('./components/radioHub/PublicDedicationView'));
 
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen">
@@ -281,6 +282,7 @@ function App() {
                   <Route path="/proyectoradio" element={<Navigate to="/Radio" replace />} />
                   <Route path="/RadioManager" element={<RadioManager />} />
                   <Route path="/radiomanager" element={<Navigate to="/RadioManager" replace />} />
+                  <Route path="/dedicatoria/:id" element={<PublicDedicationView />} />
 
                   {/* --- MODALES Y VISTAS DE DETALLE POR ID --- */}
                   <Route path="/receta/:id" element={<RecetaModal />} />

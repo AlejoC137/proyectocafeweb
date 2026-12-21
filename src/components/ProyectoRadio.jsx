@@ -1,1073 +1,657 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Shuffle,
+  Repeat,
+  Repeat1,
+  Volume2,
+  VolumeX,
+  Heart,
+  ListMusic,
+  Search,
+  Settings,
+  Radio,
+  Wifi,
+  WifiOff,
+  Loader2,
+  Speaker,
+  RefreshCw,
+  X,
+  Info,
+  Sun,
+  Moon,
+  Sparkles,
+} from 'lucide-react';
 import { useCafeData } from '../hooks/useCafeData';
-import { useRadioData } from '../hooks/useRadioData';
-import { useRadioPlayer } from '../hooks/useRadioPlayer';
-import { useRadioSync } from '../hooks/useRadioSync';
-import { buildStreamUrl } from '../services/mediaServerService';
-import { extractYoutubeId, extractPlaylistId, getYoutubeThumbnail } from '../utils/youtubeHelpers';
-
-import RadioHeader from './radio/RadioHeader';
+import { MusicPlayerProvider, useMusicPlayer } from './radioHub/MusicPlayerContext';
+import { fetchMediaAudio, discoverMediaServer } from '../services/musicMediaServerService';
+import { formatDuration } from './radioHub/musicUtils';
+import CoverArt from './radioHub/CoverArt';
+import { QueueDrawer } from './radioHub/NowPlayingBar';
+import './radioHub/radioHubSkins.css';
 import AgendaColumn from './radio/AgendaColumn';
 import RadioMenuDelDia from './radio/RadioMenuDelDia';
-import PlayerCenter from './radio/PlayerCenter';
-import SourceTabs from './radio/SourceTabs';
 
-/**
- * Busca el índice de la pista remota en una lista priorizando coincidencia exacta
- * (ID -> URL -> título+artista -> título exacto) y evitando falsos positivos con títulos cortos como "u".
- */
-function findMatchingTrackIndex(list, { trackId, url, title, artist } = {}) {
-  if (!Array.isArray(list) || list.length === 0) return -1;
-
-  const urlIdMatch = (url || '').match(/\/media\/audio\/([^/?#]+)/);
-  const remoteId = trackId ? String(trackId) : (urlIdMatch ? decodeURIComponent(urlIdMatch[1]) : null);
-  const remoteTitle = (title || '').trim().toLowerCase();
-  const remoteArtist = (artist || '').trim().toLowerCase();
-
-  if (remoteId) {
-    const byId = list.findIndex((t) => t.id && String(t.id) === remoteId);
-    if (byId !== -1) return byId;
-  }
-
-  if (url) {
-    const byUrl = list.findIndex((t) => t.streamUrl === url || t.url === url);
-    if (byUrl !== -1) return byUrl;
-  }
-
-  if (remoteTitle) {
-    if (remoteArtist) {
-      const byTitleAndArtist = list.findIndex(
-        (t) =>
-          (t.title || '').trim().toLowerCase() === remoteTitle &&
-          (t.artist || '').trim().toLowerCase() === remoteArtist
-      );
-      if (byTitleAndArtist !== -1) return byTitleAndArtist;
-    }
-
-    const byExactTitle = list.findIndex(
-      (t) => (t.title || '').trim().toLowerCase() === remoteTitle
-    );
-    if (byExactTitle !== -1) return byExactTitle;
-
-    if (remoteTitle.length >= 4) {
-      const bySubstring = list.findIndex((t) => {
-        const lt = (t.title || '').trim().toLowerCase();
-        return lt.length >= 4 && (lt.includes(remoteTitle) || remoteTitle.includes(lt));
-      });
-      if (bySubstring !== -1) return bySubstring;
-    }
-  }
-
-  return -1;
-}
-
-export default function ProyectoRadio() {
-  const isApplyingRemoteChange = useRef(false);
-  const playerRef = useRef(null);
-  const recoveryAttemptRef = useRef('');
-  const hasAttemptedAutoplayRef = useRef(false);
-  const [isRecoveringStream, setIsRecoveringStream] = useState(false);
-  const [needsAutoplayUnlock, setNeedsAutoplayUnlock] = useState(false);
-
-  // Tab activa con persistencia en localStorage
-  const [activeTab, setActiveTab] = useState(() => {
-    try {
-      const saved = localStorage.getItem('proyecto_radio_active_tab');
-      if (saved && ['supabase', 'live', 'youtube'].includes(saved)) {
-        return saved;
-      }
-    } catch {}
-    return 'supabase';
-  });
-  const [mobileTab, setMobileTab] = useState('player'); // 'agenda', 'player', 'menu'
-
-  // Estados compartidos entre radioData y player
-  const [currentTrackIndex, setCurrentTrackIndex] = useState(() => {
-    try {
-      const savedTab = localStorage.getItem('proyecto_radio_active_tab') || 'supabase';
-      const savedIdx = localStorage.getItem(`proyecto_radio_index_${savedTab}`);
-      if (savedIdx !== null && !isNaN(Number(savedIdx))) {
-        return Math.max(0, parseInt(savedIdx, 10));
-      }
-    } catch {}
-    return 0;
-  });
-
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [audioError, setAudioError] = useState(null);
-
-  // Modo mixto: independiente por defecto, sincronización opcional con RadioManager
-  // Si RadioManager activa "Setlist al Aire", se bloquea /Radio automáticamente a la Cabina
-  const [isCabinaSync, setIsCabinaSync] = useState(false);
-  const [remoteYoutubeTrack, setRemoteYoutubeTrack] = useState(null);
-  const lastSyncedSignatureRef = useRef('');
-  const radioDataRef = useRef(null);
-  const effectiveCabinaSyncRef = useRef(false);
-  const cabinaEndedFallbackTimerRef = useRef(null);
-  const wakeLockRef = useRef(null);
-
-  const applyRemoteYoutubeVideo = useCallback((payload = {}) => {
-    const rawUrl = payload.url || payload.station_url || '';
-    const ytId = payload.youtubeId || extractYoutubeId(rawUrl);
-    const listId = payload.listId || extractPlaylistId(rawUrl);
-
-    playerRef.current?.audioRef?.current?.pause();
-    setActiveTab('youtube');
-
-    const ytList = radioDataRef.current?.youtubePlaylist || [];
-    const remoteTitle = (payload.title || payload.station_name || '').trim().toLowerCase();
-    const matchedIdx = ytList.findIndex((t) => {
-      if (ytId && t.youtubeId && t.youtubeId === ytId) return true;
-      if (rawUrl && t.url && t.url === rawUrl) return true;
-      if (payload.id && t.id && String(t.id) === String(payload.id)) return true;
-      if (remoteTitle && t.title && t.title.trim().toLowerCase() === remoteTitle) return true;
-      return false;
-    });
-
-    if (matchedIdx !== -1) {
-      radioDataRef.current?.setSelectedYoutubeCategory?.('Todos');
-      radioDataRef.current?.setYoutubeSearchQuery?.('');
-      setRemoteYoutubeTrack(null);
-      setCurrentTrackIndex(matchedIdx);
-    } else if (ytId) {
-      setRemoteYoutubeTrack({
-        id: payload.id ? String(payload.id) : `remote-yt-${ytId}`,
-        title: payload.title || payload.station_name || 'Video de YouTube',
-        artist: payload.artist || payload.station_artist || 'YouTube',
-        youtubeId: ytId,
-        listId: listId || null,
-        url:
-          rawUrl ||
-          (listId
-            ? `https://www.youtube.com/watch?v=${ytId}&list=${listId}`
-            : `https://www.youtube.com/watch?v=${ytId}`),
-        cover: payload.cover || payload.station_cover || getYoutubeThumbnail(ytId),
-        type: 'youtube',
-        isLiveStream: true,
-      });
-    }
-
-    const shouldPlay = payload.isPlaying !== false;
-    setIsPlaying(shouldPlay);
-    if (shouldPlay) {
-      setTimeout(() => {
-        window.dispatchEvent(new CustomEvent('YT_FORCE_PLAY'));
-      }, 200);
-    }
-  }, []);
-
-  const handleRemoteCommand = useCallback((cmd) => {
-    if (!cmd) return;
-    if (cmd.type === 'FORCE_RELOAD') {
-      window.location.reload();
-    } else if (cmd.type === 'PAUSE') {
-      if (playerRef.current?.userPausedRef) playerRef.current.userPausedRef.current = true;
-      if (playerRef.current?.wantsToPlayRef) playerRef.current.wantsToPlayRef.current = false;
-      setNeedsAutoplayUnlock(false);
-      playerRef.current?.audioRef?.current?.pause();
-      setIsPlaying(false);
-    } else if (cmd.type === 'PLAY') {
-      if (playerRef.current?.userPausedRef) playerRef.current.userPausedRef.current = false;
-      setNeedsAutoplayUnlock(false);
-      setIsPlaying(true);
-      playerRef.current?.audioRef?.current?.play().catch(() => {});
-    } else if (cmd.type === 'SEEK_TO') {
-      const seekTime = Number(cmd.payload?.time ?? cmd.time);
-      if (Number.isFinite(seekTime)) {
-        playerRef.current?.seekToTime?.(seekTime);
-      }
-    } else if (cmd.type === 'SYNC_HEARTBEAT') {
-      // Sincronización precisa de pista + reloj en vivo desde Cabina (RadioManager)
-      if (!effectiveCabinaSyncRef.current) return;
-      const p = cmd.payload || cmd;
-      const remoteTab = p.tab || 'supabase';
-      if (remoteTab === 'youtube') {
-        if (p.immediate) {
-          applyRemoteYoutubeVideo({
-            id: p.trackId,
-            url: p.url,
-            title: p.title,
-            artist: p.artist,
-            isPlaying: p.isPlaying !== false,
-          });
-        }
-        return;
-      }
-      if (remoteTab !== 'supabase') return;
-
-      const rd = radioDataRef.current;
-      if (!rd || rd.mediaServerStatus !== 'online') return;
-
-      const fullTracks = rd.mediaTracks || [];
-      const currentList = rd.currentPlaylist || [];
-      const matchQuery = {
-        trackId: p.trackId,
-        url: p.url,
-        title: p.title,
-        artist: p.artist,
-      };
-
-      let matchedIdx = findMatchingTrackIndex(currentList, matchQuery);
-      let matchedTrack = matchedIdx !== -1 ? currentList[matchedIdx] : null;
-
-      // Si los filtros locales ocultaban la canción de Cabina, limpiar filtros para sincronizar
-      if (matchedIdx === -1 && fullTracks.length > 0) {
-        const fullIdx = findMatchingTrackIndex(fullTracks, matchQuery);
-        if (fullIdx !== -1) {
-          rd.setSupabaseSearchQuery?.('');
-          rd.setSelectedArtist?.('all');
-          rd.setSelectedAlbum?.('all');
-          matchedIdx = fullIdx;
-          matchedTrack = fullTracks[fullIdx];
-        }
-      }
-
-      const latencySec = p.sentAt ? Math.max(0, Math.min(5, (Date.now() - Number(p.sentAt)) / 1000)) : 0;
-      const targetTime = Number.isFinite(Number(p.currentTime))
-        ? Number(p.currentTime) + (p.isPlaying ? latencySec : 0)
-        : 0;
-
-      const activeTrack = playerRef.current?.currentTrack;
-      const isDifferentTrack =
-        matchedTrack && (!activeTrack || String(activeTrack.id) !== String(matchedTrack.id));
-
-      const userPaused = Boolean(playerRef.current?.userPausedRef?.current);
-
-      if (isDifferentTrack && matchedIdx !== -1) {
-        if (cabinaEndedFallbackTimerRef.current) {
-          clearTimeout(cabinaEndedFallbackTimerRef.current);
-          cabinaEndedFallbackTimerRef.current = null;
-        }
-        const nextUrl = matchedTrack.streamUrl || matchedTrack.url || '';
-        setCurrentTrackIndex(matchedIdx);
-        if (p.isPlaying !== false && nextUrl && !userPaused) {
-          playerRef.current?.loadAndPlayImmediate?.(nextUrl, { seekTime: targetTime });
-          setIsPlaying(true);
-        } else {
-          setIsPlaying(userPaused ? false : Boolean(p.isPlaying));
-        }
-        return;
-      }
-
-      // Misma pista: corregir desfase solo si supera 2.5 segundos (evita micro-saltos en Android)
-      const audioEl = playerRef.current?.audioRef?.current;
-      if (audioEl && p.isPlaying !== false && !userPaused && Number.isFinite(targetTime) && targetTime >= 0) {
-        const localTime = Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
-        if (Math.abs(localTime - targetTime) > 2.5) {
-          playerRef.current?.seekToTime?.(targetTime);
-        }
-        if (audioEl.paused && !audioEl.ended) {
-          setIsPlaying(true);
-          audioEl.play().catch(() => {});
-        }
-      } else if (p.isPlaying === false) {
-        setIsPlaying(false);
-        audioEl?.pause();
-      }
-    } else if (cmd.type === 'FORCE_MODE') {
-      const targetTab = cmd.payload?.tab || cmd.tab;
-      if (targetTab && ['supabase', 'live', 'youtube'].includes(targetTab)) {
-        if (targetTab === 'youtube') {
-          applyRemoteYoutubeVideo(cmd.payload || cmd);
-        } else {
-          setRemoteYoutubeTrack(null);
-          setActiveTab(targetTab);
-        }
-      }
-    }
-  }, [applyRemoteYoutubeVideo]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(`proyecto_radio_index_${activeTab}`, String(currentTrackIndex));
-    } catch {}
-  }, [currentTrackIndex, activeTab]);
-
-  // Datos del café (Agenda y Menú del día)
-  const cafeData = useCafeData();
-
-  // Datos de la Radio (Personal Media Server + Radios Online + YouTube)
-  const radioData = useRadioData(
-    activeTab,
-    null,
-    currentTrackIndex,
-    setCurrentTrackIndex,
-    setIsPlaying,
-    setAudioError
-  );
-  radioDataRef.current = radioData;
-
-  const baseTrack =
-    radioData.currentPlaylist[currentTrackIndex] || radioData.currentPlaylist[0] || null;
-  const currentTrack =
-    activeTab === 'youtube' && remoteYoutubeTrack ? remoteYoutubeTrack : baseTrack;
-
-  // Telemetría de presencia para que RadioManager vea los oyentes conectados
-  const presenceData = useMemo(
-    () => ({
-      isPlaying,
-      trackTitle: currentTrack?.title || 'En espera',
-      artist: currentTrack?.artist || '',
-      volume: playerRef.current?.volume ?? 0.85,
-      isMuted: Boolean(playerRef.current?.isMuted),
-    }),
-    [isPlaying, currentTrack?.title, currentTrack?.artist]
-  );
-
+function MiniRadioContent() {
   const {
-    currentPlay,
-    refreshCurrentPlay,
-    remoteVolume,
-    tyrannySettings,
-    isSyncing: isCabinaSyncing,
-  } = useRadioSync({
-    isManager: false,
-    presenceData,
-    onRemoteCommand: handleRemoteCommand,
-  });
-
-  // Cuando RadioManager activa "Setlist al Aire", quita permiso de cambio en /Radio
-  const isSetlistLocked = Boolean(tyrannySettings?.lockConsoles || tyrannySettings?.setlistMode);
-  const effectiveCabinaSync = isSetlistLocked || isCabinaSync;
-  effectiveCabinaSyncRef.current = effectiveCabinaSync;
-
-  // Pestaña autorizada por Cabina (soporta biblioteca MP3 y YouTube)
-  const forcedCabinaTab =
-    currentPlay?.tab && ['supabase', 'live', 'youtube'].includes(currentPlay.tab)
-      ? currentPlay.tab
-      : tyrannySettings?.forcedTab && ['supabase', 'live', 'youtube'].includes(tyrannySettings.forcedTab)
-      ? tyrannySettings.forcedTab
-      : 'supabase';
-
-  // Forzar pestaña de Cabina cuando Setlist al Aire está activo (MP3 o YouTube según lo que emita RadioManager)
-  useEffect(() => {
-    if (isSetlistLocked && activeTab !== forcedCabinaTab) {
-      if (forcedCabinaTab === 'youtube') {
-        playerRef.current?.audioRef?.current?.pause();
-      } else {
-        setRemoteYoutubeTrack(null);
-      }
-      setActiveTab(forcedCabinaTab);
-    }
-  }, [isSetlistLocked, forcedCabinaTab, activeTab]);
-
-  // Aplicar volumen remoto enviado desde RadioManager
-  useEffect(() => {
-    if (remoteVolume && playerRef.current?.applyRemoteVolume) {
-      playerRef.current.applyRemoteVolume(remoteVolume.volume, remoteVolume.isMuted);
-    }
-  }, [remoteVolume?.timestamp]);
-
-  const isStreamReady =
-    activeTab === 'youtube'
-      ? false
-      : activeTab === 'supabase'
-      ? radioData.mediaServerStatus === 'online'
-      : true;
-
-  const handleAudioErrorRef = useRef(null);
-
-  // Reproductor de audio
-  const player = useRadioPlayer(
-    radioData.currentPlaylist,
-    activeTab,
-    null,
-    null,
-    isApplyingRemoteChange,
-    currentTrackIndex,
-    setCurrentTrackIndex,
-    null,
+    currentTrack,
+    queue,
+    currentIndex,
     isPlaying,
-    setIsPlaying,
-    audioError,
-    setAudioError,
-    {
-      isStreamReady,
-      onStallRecover: () => {
-        if (handleAudioErrorRef.current) {
-          handleAudioErrorRef.current();
-        }
-      },
+    isBuffering,
+    currentTime,
+    duration,
+    playbackError,
+    shuffle,
+    repeat,
+    volume,
+    isMuted,
+    isQueueOpen,
+    setIsQueueOpen,
+    activeDeviceName,
+    isCurrentDeviceActive,
+    onlineDevices,
+    transferPlaybackHere,
+    playTrack,
+    playContextShuffled,
+    togglePlayPause,
+    seekTo,
+    nextTrack,
+    prevTrack,
+    toggleShuffle,
+    cycleRepeat,
+    setVolume,
+    toggleMute,
+    isFavorite,
+    toggleFavorite,
+  } = useMusicPlayer();
+
+  const { agendaEvents, todaysLunch } = useCafeData();
+  const [eventCarouselIdx, setEventCarouselIdx] = useState(0);
+
+  // Catálogo compartido desde Personal Media Server (aislado en reproducción de MarkDown)
+  const [tracks, setTracks] = useState([]);
+  const [loadingCatalog, setLoadingCatalog] = useState(true);
+  const [serverOnline, setServerOnline] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [mobileTab, setMobileTab] = useState('player'); // 'agenda' | 'player' | 'menu'
+  const [showInfoModal, setShowInfoModal] = useState(false);
+  const [isDarkRoast, setIsDarkRoast] = useState(() => {
+    try {
+      return localStorage.getItem('pc_radio_mini_dark_v1') === 'true';
+    } catch {
+      return false;
     }
-  );
-  playerRef.current = player;
+  });
+  const [time, setTime] = useState(new Date());
 
-  const handleTabChange = useCallback(
-    (tab) => {
-      if (isSetlistLocked && tab !== forcedCabinaTab) return;
-      const audioEl = playerRef.current?.audioRef?.current;
-      if (audioEl) {
-        try {
-          audioEl.pause();
-        } catch {}
-      }
-
-      setRemoteYoutubeTrack(null);
-      setActiveTab(tab);
-      setIsPlaying(false);
-      setAudioError(null);
-      recoveryAttemptRef.current = '';
-
-      try {
-        localStorage.setItem('proyecto_radio_active_tab', tab);
-        const savedIdx = localStorage.getItem(`proyecto_radio_index_${tab}`);
-        const restoredIdx =
-          savedIdx !== null && !isNaN(Number(savedIdx)) ? Math.max(0, parseInt(savedIdx, 10)) : 0;
-        setCurrentTrackIndex(restoredIdx);
-      } catch {
-        setCurrentTrackIndex(0);
-      }
-
-      playerRef.current?.setProgress(0);
-      playerRef.current?.setCurrentTime(0);
-    },
-    [isSetlistLocked, forcedCabinaTab, setCurrentTrackIndex]
-  );
-
-  // URL directa para <audio src={...} preload="metadata" />
-  const activeAudioSrc =
-    activeTab === 'youtube'
-      ? undefined
-      : activeTab === 'supabase'
-      ? radioData.mediaServerStatus === 'online'
-        ? currentTrack?.streamUrl || currentTrack?.url || undefined
-        : undefined
-      : currentTrack?.url || undefined;
-
-  // Sincronización con Cabina (obligatoria cuando Setlist al Aire está activo, u opcional)
   useEffect(() => {
-    if (!effectiveCabinaSync || !currentPlay) return;
-
-    const ignoredSignals = [
-      'SYNC',
-      'BAT_ONLINE',
-      'CARGANDO...',
-      'OFFLINE',
-      'ON_AIR:ON',
-      'ON_AIR:OFF',
-      'SHUFFLE',
-      'PAUSED',
-      'NEXT_TRACK',
-      'START_BROADCAST',
-      'RESUME_BROADCAST',
-      'FORCE_RELOAD',
-    ];
-    if (
-      currentPlay.tab === 'OFF_AIR' ||
-      ignoredSignals.includes(currentPlay.station_name) ||
-      ignoredSignals.includes(currentPlay.station_artist)
-    ) {
-      setIsPlaying(false);
-      return;
-    }
-
-    const remoteTab = currentPlay.tab || 'supabase';
-    const signature = `${remoteTab}__${currentPlay.station_name || ''}__${currentPlay.station_url || ''}__${currentPlay.is_playing}__${currentPlay.updated_at || ''}`;
-
-    // 1. Modo YouTube desde Cabina
-    if (remoteTab === 'youtube') {
-      if (lastSyncedSignatureRef.current === signature && activeTab === 'youtube') return;
-      lastSyncedSignatureRef.current = signature;
-      applyRemoteYoutubeVideo({
-        url: currentPlay.station_url,
-        title: currentPlay.station_name,
-        artist: currentPlay.station_artist,
-        cover: currentPlay.station_cover,
-        isPlaying: currentPlay.is_playing !== false,
-      });
-      return;
-    }
-
-    // 2. Modo Biblioteca MP3 desde Cabina
-    if (remoteTab === 'supabase') {
-      if (activeTab !== 'supabase') {
-        setRemoteYoutubeTrack(null);
-        setActiveTab('supabase');
-        return;
-      }
-      if (radioData.mediaServerStatus !== 'online') return;
-      if (lastSyncedSignatureRef.current === signature) return;
-      lastSyncedSignatureRef.current = signature;
-
-      const list = radioData.currentPlaylist || [];
-      const fullList = radioData.mediaTracks || [];
-      if (list.length === 0 && fullList.length === 0) return;
-
-      const matchQuery = {
-        url: currentPlay.station_url,
-        title: currentPlay.station_name,
-        artist: currentPlay.station_artist,
-      };
-
-      let matchedIdx = findMatchingTrackIndex(list, matchQuery);
-      let matchedTrack = matchedIdx !== -1 ? list[matchedIdx] : null;
-
-      if (matchedIdx === -1 && fullList.length > 0) {
-        const fullIdx = findMatchingTrackIndex(fullList, matchQuery);
-        if (fullIdx !== -1) {
-          radioData.setSupabaseSearchQuery?.('');
-          radioData.setSelectedArtist?.('all');
-          radioData.setSelectedAlbum?.('all');
-          matchedIdx = fullIdx;
-          matchedTrack = fullList[fullIdx];
-        }
-      }
-
-      if (cabinaEndedFallbackTimerRef.current) {
-        clearTimeout(cabinaEndedFallbackTimerRef.current);
-        cabinaEndedFallbackTimerRef.current = null;
-      }
-
-      const userPaused = Boolean(playerRef.current?.userPausedRef?.current);
-
-      if (matchedIdx !== -1 && matchedIdx !== currentTrackIndex) {
-        setCurrentTrackIndex(matchedIdx);
-        // Estimar posición inicial aproximada si nos conectamos a mitad de canción (respaldo sin WebSocket)
-        let estimatedPos = 0;
-        if (currentPlay.is_playing && currentPlay.updated_at && matchedTrack?.duration > 5) {
-          const elapsed = (Date.now() - new Date(currentPlay.updated_at).getTime()) / 1000;
-          if (elapsed > 2 && elapsed < matchedTrack.duration - 2) {
-            estimatedPos = elapsed;
-          }
-        }
-        const nextUrl = matchedTrack?.streamUrl || matchedTrack?.url || '';
-        if (currentPlay.is_playing !== false && nextUrl && !userPaused) {
-          playerRef.current?.loadAndPlayImmediate?.(nextUrl, {
-            seekTime: estimatedPos > 2 ? estimatedPos : null,
-          });
-        }
-      }
-
-      if (typeof currentPlay.is_playing === 'boolean') {
-        if (!currentPlay.is_playing || !userPaused) {
-          setIsPlaying(currentPlay.is_playing);
-        }
-      }
-    }
-  }, [
-    effectiveCabinaSync,
-    currentPlay,
-    activeTab,
-    radioData.mediaServerStatus,
-    radioData.currentPlaylist,
-    currentTrackIndex,
-    applyRemoteYoutubeVideo,
-  ]);
-
-  const handleToggleCabinaSync = useCallback(() => {
-    if (isSetlistLocked) return;
-    setIsCabinaSync((prev) => {
-      const next = !prev;
-      if (next) {
-        lastSyncedSignatureRef.current = '';
-      }
-      return next;
-    });
-  }, [isSetlistLocked]);
-
-  // Si Setlist al Aire está activo, bloquear cambios manuales; si no, desactivar sync opcional
-  const handleManualJumpToTrack = useCallback(
-    (index) => {
-      if (isSetlistLocked) return;
-      if (isCabinaSync) setIsCabinaSync(false);
-      setRemoteYoutubeTrack(null);
-      playerRef.current?.jumpToTrack?.(index);
-    },
-    [isSetlistLocked, isCabinaSync]
-  );
-
-  const handleManualNextTrack = useCallback(() => {
-    if (isSetlistLocked) return;
-    if (isCabinaSync) setIsCabinaSync(false);
-    setRemoteYoutubeTrack(null);
-    playerRef.current?.nextTrack?.();
-  }, [isSetlistLocked, isCabinaSync]);
-
-  const handleManualPrevTrack = useCallback(() => {
-    if (isSetlistLocked) return;
-    if (isCabinaSync) setIsCabinaSync(false);
-    setRemoteYoutubeTrack(null);
-    playerRef.current?.prevTrack?.();
-  }, [isSetlistLocked, isCabinaSync]);
-
-  const handleManualSeek = useCallback(
-    (e) => {
-      if (isSetlistLocked) return;
-      playerRef.current?.handleSeek?.(e);
-    },
-    [isSetlistLocked]
-  );
-
-  // Limpiar bandera de recuperación y timers al cambiar de pista exitosamente
-  useEffect(() => {
-    setAudioError(null);
-    if (cabinaEndedFallbackTimerRef.current) {
-      clearTimeout(cabinaEndedFallbackTimerRef.current);
-      cabinaEndedFallbackTimerRef.current = null;
-    }
-  }, [currentTrack?.id, activeTab]);
-
-  // Limpiar fallback timer al desmontar
-  useEffect(() => {
-    return () => {
-      if (cabinaEndedFallbackTimerRef.current) {
-        clearTimeout(cabinaEndedFallbackTimerRef.current);
-      }
-    };
+    const t = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(t);
   }, []);
 
-  // Android Wake Lock: evita que el modo Doze suspenda la pestaña o los timers de red/audio
   useEffect(() => {
-    if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) return;
-    let released = false;
-
-    const acquireWakeLock = async () => {
-      if (released || !isPlaying) return;
-      try {
-        if (wakeLockRef.current) return;
-        const lock = await navigator.wakeLock.request('screen');
-        if (released) {
-          lock.release().catch(() => {});
-          return;
-        }
-        wakeLockRef.current = lock;
-        lock.addEventListener('release', () => {
-          if (wakeLockRef.current === lock) {
-            wakeLockRef.current = null;
-          }
-        });
-      } catch {
-        // Ignorar en navegadores Android antiguos o sin permiso de WakeLock
-      }
-    };
-
-    const releaseWakeLock = () => {
-      if (wakeLockRef.current) {
-        wakeLockRef.current.release().catch(() => {});
-        wakeLockRef.current = null;
-      }
-    };
-
-    if (isPlaying) {
-      acquireWakeLock();
-    } else {
-      releaseWakeLock();
-    }
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible' && isPlaying) {
-        acquireWakeLock();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => {
-      released = true;
-      document.removeEventListener('visibilitychange', handleVisibility);
-      releaseWakeLock();
-    };
-  }, [isPlaying]);
-
-  // Autoplay automático al iniciar /Radio (sin secuestrar clics globales si el navegador lo bloquea)
-  useEffect(() => {
-    if (hasAttemptedAutoplayRef.current) return;
-    if (activeTab !== 'supabase') return;
-    if (radioData.mediaServerStatus !== 'online' || !activeAudioSrc) return;
-    if (playerRef.current?.userPausedRef?.current) return;
-    // En modo Cabina Sync, esperar a que sincronice con Cabina en vez de reproducir la pista local guardada
-    if (effectiveCabinaSync && (!currentPlay || currentPlay.is_playing === false)) return;
-
-    const audioEl = playerRef.current?.audioRef?.current;
-    if (!audioEl) return;
-
-    hasAttemptedAutoplayRef.current = true;
-    audioEl.volume = player.isMuted ? 0 : player.volume;
-    if (!audioEl.src || audioEl.src !== activeAudioSrc) {
-      audioEl.src = activeAudioSrc;
-      audioEl.load();
-    }
-
-    const tryAutoplay = () => {
-      const p = audioEl.play();
-      if (p !== undefined) {
-        p.then(() => {
-          setIsPlaying(true);
-          setNeedsAutoplayUnlock(false);
-        }).catch((err) => {
-          if (err?.name === 'AbortError') return;
-          // El navegador bloqueó autoplay sin interacción previa: mostrar botón explícito
-          setNeedsAutoplayUnlock(true);
-        });
-      }
-    };
-
-    tryAutoplay();
-  }, [activeTab, radioData.mediaServerStatus, activeAudioSrc, player.isMuted, player.volume, effectiveCabinaSync, currentPlay]);
-
-  // Limpiar banner de desbloqueo si el usuario inicia o pausa manualmente
-  useEffect(() => {
-    if (isPlaying && needsAutoplayUnlock) {
-      setNeedsAutoplayUnlock(false);
-    }
-  }, [isPlaying, needsAutoplayUnlock]);
-
-  // Auto-recuperación: si falla el stream del Personal Media Server, re-leer media_server_config 1 vez
-  const handleAudioError = useCallback(async () => {
-    const audioEl = playerRef.current?.audioRef?.current;
-    if (!audioEl || activeTab === 'youtube') return;
-
-    // Ignorar errores transitorios si el audio sigue reproduciéndose con buffer válido
-    if (!audioEl.paused && (audioEl.currentTime > 0 || audioEl.readyState >= 2)) {
-      return;
-    }
-
-    if (activeTab === 'supabase' && currentTrack?.id) {
-      const attemptKey = `${currentTrack.id}__${radioData.mediaServerUrl || 'none'}`;
-
-      if (recoveryAttemptRef.current !== attemptKey && !isRecoveringStream) {
-        recoveryAttemptRef.current = attemptKey;
-        const savedTime = Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
-        const shouldResume = isPlaying;
-
-        setIsRecoveringStream(true);
-        setAudioError('Reconectando con el servidor de música...');
-
-        const result = await radioData.recoverMediaServer();
-        setIsRecoveringStream(false);
-
-        if (result.recovered && result.newBaseUrl) {
-          const freshUrl = buildStreamUrl(result.newBaseUrl, currentTrack);
-          recoveryAttemptRef.current = `${currentTrack.id}__${result.newBaseUrl}`;
-          setAudioError(null);
-
-          const restoreAndPlay = () => {
-            if (
-              savedTime > 1 &&
-              Number.isFinite(audioEl.duration) &&
-              savedTime < audioEl.duration - 1
-            ) {
-              try {
-                audioEl.currentTime = savedTime;
-              } catch {}
-            }
-            if (shouldResume) {
-              audioEl.play().catch(() => {});
-            }
-          };
-
-          audioEl.src = freshUrl;
-          audioEl.load();
-          if (audioEl.readyState >= 1) {
-            restoreAndPlay();
-          } else {
-            audioEl.addEventListener('loadedmetadata', restoreAndPlay, { once: true });
-          }
-          return;
-        }
-
-        // Si no se pudo recuperar, marcar fuera de línea limpiamente
-        radioData.markMediaServerOffline('stream_failed');
-        setIsPlaying(false);
-        setAudioError('No se pudo conectar con el servidor de música.');
-        return;
-      }
-
-      setIsPlaying(false);
-      setAudioError(`No se pudo reproducir "${currentTrack.title}".`);
-      return;
-    }
-
-    if (isPlaying && currentTrack?.url) {
-      setAudioError(`No se pudo cargar "${currentTrack.title}".`);
-      setIsPlaying(false);
-    }
-  }, [activeTab, currentTrack, isPlaying, isRecoveringStream, radioData]);
-  handleAudioErrorRef.current = handleAudioError;
-
-  // Integración con MediaSession API (controles nativos en Android, pantalla bloqueada y escritorio)
-  useEffect(() => {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
     try {
-      const title = currentTrack?.title || 'Proyecto Café Radio';
-      const artist = currentTrack?.artist || 'Proyecto Café Radio';
-      const album = currentTrack?.album || 'Proyecto Café Radio';
-      const coverSrc = currentTrack?.coverUrl || currentTrack?.cover || '';
-
-      if (typeof window !== 'undefined' && typeof window.MediaMetadata === 'function') {
-        navigator.mediaSession.metadata = new window.MediaMetadata({
-          title,
-          artist,
-          album,
-          // No forzar type:'image/webp' para máxima compatibilidad en Android antiguos (JPEG/PNG/WebP)
-          ...(coverSrc ? { artwork: [{ src: coverSrc, sizes: '512x512' }] } : {}),
-        });
-      }
-
-      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+      localStorage.setItem('pc_radio_mini_dark_v1', String(isDarkRoast));
     } catch {}
+  }, [isDarkRoast]);
 
-    // Registrar cada acción individualmente para que un handler no soportado en Chrome Android antiguo no rompa los demás
-    const safeSetAction = (action, handler) => {
-      try {
-        navigator.mediaSession.setActionHandler(action, handler);
-      } catch {}
-    };
-
-    safeSetAction('play', () => {
-      if (activeTab !== 'youtube') {
-        const audioEl = playerRef.current?.audioRef?.current;
-        if (audioEl && audioEl.paused) {
-          playerRef.current?.togglePlay?.();
-        }
-      }
-    });
-    safeSetAction('pause', () => {
-      if (activeTab !== 'youtube') {
-        const audioEl = playerRef.current?.audioRef?.current;
-        if (playerRef.current?.userPausedRef) playerRef.current.userPausedRef.current = true;
-        if (playerRef.current?.wantsToPlayRef) playerRef.current.wantsToPlayRef.current = false;
-        setNeedsAutoplayUnlock(false);
-        if (audioEl && !audioEl.paused) audioEl.pause();
-        setIsPlaying(false);
-      }
-    });
-    safeSetAction('previoustrack', isSetlistLocked ? null : () => {
-      playerRef.current?.prevTrack?.();
-    });
-    safeSetAction('nexttrack', isSetlistLocked ? null : () => {
-      playerRef.current?.nextTrack?.();
-    });
-  }, [
-    currentTrack?.title,
-    currentTrack?.artist,
-    currentTrack?.album,
-    currentTrack?.coverUrl,
-    currentTrack?.cover,
-    isPlaying,
-    activeTab,
-    isSetlistLocked,
-  ]);
-
-  // Mantener MediaSession positionState actualizado para que Android mantenga vivo el servicio de audio en segundo plano
-  useEffect(() => {
-    if (
-      typeof navigator === 'undefined' ||
-      !('mediaSession' in navigator) ||
-      typeof navigator.mediaSession.setPositionState !== 'function'
-    ) {
-      return;
-    }
-    if (activeTab === 'youtube' || currentTrack?.isLiveStream) return;
-    if (!Number.isFinite(player.duration) || player.duration <= 0) return;
-
+  const loadCatalog = useCallback(async ({ force = false } = {}) => {
+    setLoadingCatalog(true);
     try {
-      navigator.mediaSession.setPositionState({
-        duration: player.duration,
-        playbackRate: 1,
-        position: Math.min(Math.max(0, player.currentTime || 0), player.duration),
-      });
-    } catch {}
-  }, [player.currentTime, player.duration, activeTab, currentTrack?.isLiveStream]);
-
-  // Dark mode state with persistence
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const saved = localStorage.getItem('proyecto_radio_dark_mode');
-    if (saved !== null) {
-      return saved === 'true';
-    }
-    return document.documentElement.classList.contains('dark');
-  });
-
-  const toggleDarkMode = () => {
-    setIsDarkMode((prev) => {
-      const next = !prev;
-      localStorage.setItem('proyecto_radio_dark_mode', String(next));
-      if (next) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
+      const server = await discoverMediaServer({ force, verifyHealth: false });
+      setServerOnline(Boolean(server?.online));
+      const res = await fetchMediaAudio({ limit: 500, baseUrl: server?.baseUrl || undefined });
+      const list = Array.isArray(res?.items) ? res.items : Array.isArray(res?.tracks) ? res.tracks : [];
+      setTracks(list);
+      if (list.length > 0 && server?.baseUrl) {
+        setServerOnline(true);
       }
-      return next;
-    });
-  };
+    } catch {
+      setServerOnline(false);
+    } finally {
+      setLoadingCatalog(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDarkMode]);
+    loadCatalog();
+  }, [loadCatalog]);
+
+  const filteredTracks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return tracks.slice(0, 60);
+    return tracks
+      .filter((t) =>
+        `${t.title || ''} ${t.artist || ''} ${t.album || ''}`.toLowerCase().includes(q)
+      )
+      .slice(0, 80);
+  }, [tracks, searchQuery]);
+
+  const safeDuration = duration > 0 ? duration : 0;
+  const percent = safeDuration > 0 ? Math.min(100, Math.max(0, (currentTime / safeDuration) * 100)) : 0;
+  const currentEvent = agendaEvents?.[eventCarouselIdx] || agendaEvents?.[0] || null;
+
+  const formattedClock = time
+    .toLocaleTimeString('es-CO', { hour12: true, hour: 'numeric', minute: '2-digit' })
+    .toUpperCase();
 
   return (
     <div
-      className={`w-full min-h-screen relative font-sans overflow-x-hidden pb-8 transition-colors duration-300 ${
-        isDarkMode ? 'dark bg-[#0b0c10] text-white' : 'bg-cream-bg text-black'
+      className={`min-h-screen w-full flex flex-col transition-colors ${
+        isDarkRoast
+          ? 'dark bg-[#1A130F] text-[#FDF8EE]'
+          : 'music-proyecto-cafe-theme bg-[#F5F0E1] text-[#1F2937]'
       }`}
     >
-      <RadioHeader
-        isPlaying={isPlaying}
-        nowPlaying={radioData.nowPlaying}
-        currentTrack={currentTrack}
-        isSyncing={radioData.mediaServerStatus === 'loading' || isRecoveringStream || (isCabinaSync && isCabinaSyncing)}
-        isDailyLoop={player.isDailyLoop}
-        setIsDailyLoop={player.setIsDailyLoop}
-        setShowInfoModal={player.setShowInfoModal}
-        isDarkMode={isDarkMode}
-        toggleDarkMode={toggleDarkMode}
-        showHamburgerMenu={true}
-        allowAdminNav={false}
-      />
-
-      {/* LAYOUT PRINCIPAL EQUILIBRADO EN 3 COLUMNAS VERTICALES */}
-      <div className="relative z-10 px-3 lg:px-5 pb-6 mx-auto w-full" style={{ maxWidth: '1600px' }}>
-        {/* MOBILE TABS SWITCHER COMPACTO */}
-        <div className="lg:hidden flex border-[2.5px] border-black dark:border-slate-700 bg-cream-bg dark:bg-[#161722] shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] mb-3 rounded-none overflow-hidden">
-          <button
-            onClick={() => setMobileTab('agenda')}
-            className={`flex-1 py-2 px-2 font-black uppercase text-xs border-r-[2.5px] border-black dark:border-slate-700 transition-colors ${
-              mobileTab === 'agenda' ? 'bg-black text-white dark:bg-[#1DB954] dark:text-black' : 'hover:bg-black/5 dark:hover:bg-white/5'
-            }`}
-          >
-            Eventos
-          </button>
-          <button
-            onClick={() => setMobileTab('player')}
-            className={`flex-1 py-2 px-2 font-black uppercase text-xs border-r-[2.5px] border-black dark:border-slate-700 transition-colors ${
-              mobileTab === 'player' ? 'bg-black text-white dark:bg-[#1DB954] dark:text-black' : 'hover:bg-black/5 dark:hover:bg-white/5'
-            }`}
-          >
-            Radio
-          </button>
-          <button
-            onClick={() => setMobileTab('menu')}
-            className={`flex-1 py-2 px-2 font-black uppercase text-xs transition-colors ${
-              mobileTab === 'menu' ? 'bg-black text-white dark:bg-[#1DB954] dark:text-black' : 'hover:bg-black/5 dark:hover:bg-white/5'
-            }`}
-          >
-            Menú
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 lg:gap-4 items-stretch">
-          <div className={`${mobileTab === 'agenda' ? 'flex' : 'hidden'} lg:flex flex-col min-w-0`}>
-            <AgendaColumn {...cafeData} />
-          </div>
-
-          <div
-            className={`flex-col gap-2.5 min-w-0 ${
-              mobileTab === 'player' ? 'flex' : 'hidden'
-            } lg:flex`}
-          >
-            {needsAutoplayUnlock && !isPlaying && radioData.mediaServerStatus === 'online' && (
-              <button
-                onClick={() => {
-                  if (activeAudioSrc) {
-                    playerRef.current?.loadAndPlayImmediate?.(activeAudioSrc);
-                    setIsPlaying(true);
-                    setNeedsAutoplayUnlock(false);
-                  }
-                }}
-                className="w-full py-2 px-3 border-[2.5px] border-black bg-[#1DB954] hover:bg-[#1ed760] text-black font-black uppercase text-xs tracking-wider shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center gap-2 animate-pulse transition"
+      {/* HEADER COMPACTO PROYECTO CAFÉ RADIO */}
+      <header
+        className={`relative z-20 w-full px-3 lg:px-6 py-2.5 border-b-2 ${
+          isDarkRoast
+            ? 'bg-[#2A1E17] border-[#F4D06F]/30'
+            : 'bg-[#FFFDF7] border-[#1F2937]'
+        }`}
+      >
+        <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="relative shrink-0">
+              <div className="w-10 h-10 bg-[#1DB954] border-2 border-[#1F2937] shadow-[2px_2px_0_0_#1F2937] flex items-center justify-center">
+                <Radio className="w-5 h-5 text-[#0B1F12]" />
+              </div>
+              {isPlaying && (
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 border-2 border-[#1F2937] animate-ping" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <h1
+                className="text-lg sm:text-xl font-black tracking-wider uppercase truncate leading-tight"
+                style={{ fontFamily: "'First Bunny', 'Space Grotesk', sans-serif" }}
               >
-                <span>🔊 Toca aquí para activar la música</span>
-              </button>
-            )}
-
-            <PlayerCenter
-              currentTrack={currentTrack}
-              nowPlaying={radioData.nowPlaying}
-              isPlaying={isPlaying}
-              setIsPlaying={setIsPlaying}
-              volume={player.volume}
-              isMuted={player.isMuted}
-              handleVolumeChange={player.handleVolumeChange}
-              toggleMute={player.toggleMute}
-              progress={player.progress}
-              handleSeek={handleManualSeek}
-              currentTime={player.currentTime}
-              duration={player.duration}
-              formatTime={player.formatTime}
-              isShuffle={player.isShuffle}
-              setIsShuffle={player.setIsShuffle}
-              prevTrack={handleManualPrevTrack}
-              togglePlay={player.togglePlay}
-              nextTrack={handleManualNextTrack}
-              jumpToTrack={handleManualJumpToTrack}
-              queueWindow={player.queueWindow}
-              isRepeatSingle={player.isRepeatSingle}
-              setIsRepeatSingle={player.setIsRepeatSingle}
-              audioError={audioError}
-              activeTab={activeTab}
-              mediaServerStatus={radioData.mediaServerStatus}
-              retryMediaServer={radioData.retryMediaServer}
-              isRecoveringStream={isRecoveringStream}
-              isCabinaSync={effectiveCabinaSync}
-              isSetlistLocked={isSetlistLocked}
-              onToggleCabinaSync={handleToggleCabinaSync}
-            />
-
-            <SourceTabs
-              activeTab={activeTab}
-              handleTabChange={handleTabChange}
-              isConsoleLocked={isSetlistLocked}
-              currentTrack={currentTrack}
-              currentTrackIndex={currentTrackIndex}
-              setCurrentTrackIndex={setCurrentTrackIndex}
-              isPlaying={isPlaying}
-              setIsPlaying={setIsPlaying}
-              togglePlay={player.togglePlay}
-              broadcastPlay={null}
-              isApplyingRemoteChange={isApplyingRemoteChange}
-              isShuffle={player.isShuffle}
-              setIsShuffle={player.setIsShuffle}
-              jumpToTrack={handleManualJumpToTrack}
-              {...radioData}
-            />
+                Proyecto Café Radio
+              </h1>
+              <p
+                className={`text-[10px] font-bold uppercase tracking-wider truncate ${
+                  isDarkRoast ? 'text-[#D6C5B3]' : 'text-[#5C4A3D]'
+                }`}
+              >
+                {isPlaying
+                  ? `● EN VIVO · ${currentTrack?.title || 'Reproduciendo'}`
+                  : 'En pausa · Stream aislado de MarkDown'}
+              </p>
+            </div>
           </div>
 
-          <div className={`${mobileTab === 'menu' ? 'flex' : 'hidden'} lg:flex flex-col min-w-0`}>
-            <RadioMenuDelDia todaysLunch={cafeData.todaysLunch} />
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className={`hidden md:inline-flex items-center gap-1 px-2 py-1 text-[10px] font-black uppercase border-2 ${
+                serverOnline
+                  ? 'bg-[#1DB954]/20 border-[#1DB954] text-[#15803d] dark:text-[#4ade80]'
+                  : 'bg-amber-200/60 border-[#1F2937] text-[#2A1E17]'
+              }`}
+            >
+              {serverOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
+              {serverOnline ? `${tracks.length} pistas` : 'Local'}
+            </span>
+
+            <div
+              className={`hidden sm:block text-xs font-black tracking-wider px-2.5 py-1 border-2 ${
+                isDarkRoast
+                  ? 'bg-[#1A130F] border-[#F4D06F]/50 text-[#F4D06F]'
+                  : 'bg-[#F4D06F] border-[#1F2937] text-[#2A1E17]'
+              }`}
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              {formattedClock}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsDarkRoast((v) => !v)}
+              title="Cambiar tema Espresso / Crema"
+              className={`w-9 h-9 border-2 flex items-center justify-center transition-colors ${
+                isDarkRoast
+                  ? 'bg-[#1A130F] border-[#F4D06F]/50 text-[#F4D06F] hover:bg-[#F4D06F] hover:text-[#2A1E17]'
+                  : 'bg-[#FFFDF7] border-[#1F2937] text-[#1F2937] hover:bg-[#2A1E17] hover:text-[#F4D06F]'
+              }`}
+            >
+              {isDarkRoast ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowInfoModal(true)}
+              title="Info del stream"
+              className={`w-9 h-9 border-2 flex items-center justify-center transition-colors ${
+                isDarkRoast
+                  ? 'bg-[#1A130F] border-[#F4D06F]/50 text-[#FDF8EE] hover:bg-[#F4D06F] hover:text-[#2A1E17]'
+                  : 'bg-[#FFFDF7] border-[#1F2937] text-[#1F2937] hover:bg-[#2A1E17] hover:text-[#F4D06F]'
+              }`}
+            >
+              <Info className="w-4 h-4" />
+            </button>
+
+            <Link
+              to="/RadioManager"
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#1DB954] text-[#0B1F12] border-2 border-[#1F2937] shadow-[2px_2px_0_0_#1F2937] text-[11px] font-black uppercase tracking-wider hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all"
+            >
+              <Settings className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Hub Completo</span>
+            </Link>
           </div>
         </div>
+      </header>
+
+      {/* PESTAÑAS MÓVIL */}
+      <div className="lg:hidden flex border-b-2 border-[#1F2937] bg-[#ECE4D0] dark:bg-[#2A1E17]">
+        {[
+          { id: 'agenda', label: 'Agenda' },
+          { id: 'player', label: 'Radio' },
+          { id: 'menu', label: 'Menú' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setMobileTab(tab.id)}
+            className={`flex-1 py-2 text-[11px] font-black uppercase tracking-wider border-r last:border-r-0 border-[#1F2937] transition-colors ${
+              mobileTab === tab.id
+                ? 'bg-[#1DB954] text-[#0B1F12]'
+                : 'text-[#2A1E17] dark:text-[#FDF8EE]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* AUDIO ELEMENT: Streaming MP3 directo con soporte HTTP 206 Partial Content / Range.
-          Sin prop `src` en JSX para evitar conflictos de reconciliación con la carga síncrona de useRadioPlayer en Android */}
-      <audio
-        ref={player.audioRef}
-        preload="auto"
-        playsInline
-        onLoadedMetadata={player.handleLoadedMetadata}
-        onCanPlay={player.handleCanPlay}
-        onTimeUpdate={player.handleTimeUpdate}
-        onPlaying={() => {
-          setAudioError(null);
-          setNeedsAutoplayUnlock(false);
-          recoveryAttemptRef.current = '';
-        }}
-        onError={handleAudioError}
-        onEnded={() => {
-          if (activeTab === 'youtube') return;
-          if (effectiveCabinaSync) {
-            // En modo Cabina Sync: consultar inmediatamente si Cabina ya cambió de pista
-            // y usar fallback de 2.5s para garantizar que Android jamás se quede en silencio
-            refreshCurrentPlay?.();
-            if (cabinaEndedFallbackTimerRef.current) {
-              clearTimeout(cabinaEndedFallbackTimerRef.current);
-            }
-            cabinaEndedFallbackTimerRef.current = setTimeout(() => {
-              cabinaEndedFallbackTimerRef.current = null;
-              const audioEl = playerRef.current?.audioRef?.current;
-              if (audioEl && (audioEl.ended || audioEl.paused) && !playerRef.current?.userPausedRef?.current) {
-                playerRef.current?.handleTrackEnded?.();
-              }
-            }, 2500);
-          } else {
-            player.handleTrackEnded();
-          }
-        }}
-      />
+      {/* GRID PRINCIPAL: Agenda | Player Mini + Catálogo rápido | Menú del Día */}
+      <main className="flex-1 w-full max-w-[1600px] mx-auto px-3 lg:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* IZQUIERDA: AGENDA */}
+        <section className={`lg:col-span-3 ${mobileTab === 'agenda' ? 'block' : 'hidden lg:block'}`}>
+          <AgendaColumn
+            currentEvent={currentEvent}
+            agendaEvents={agendaEvents}
+            eventCarouselIdx={eventCarouselIdx}
+            setEventCarouselIdx={setEventCarouselIdx}
+          />
+        </section>
+
+        {/* CENTRO: REPRODUCTOR MINI PROYECTO CAFÉ (MOTOR MUSIC HUB) */}
+        <section className={`lg:col-span-6 space-y-4 ${mobileTab === 'player' ? 'block' : 'hidden lg:block'}`}>
+          <div
+            className={`border-2 border-[#1F2937] shadow-[4px_4px_0_0_#2A1E17] overflow-hidden ${
+              isDarkRoast ? 'bg-[#2A1E17]' : 'bg-[#FFFDF7]'
+            }`}
+          >
+            {/* Cabecera On-Air */}
+            <div className="px-4 py-2 bg-[#2A1E17] text-[#FDF8EE] border-b-2 border-[#1F2937] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest">
+                <span className={`w-2 h-2 rounded-full ${isPlaying ? 'bg-[#1DB954] animate-pulse' : 'bg-amber-400'}`} />
+                <span>{isPlaying ? 'SONANDO AHORA' : 'CABINA LISTA'}</span>
+              </div>
+              <div className="flex items-center gap-2 text-[10px] font-bold text-[#F4D06F]">
+                <Speaker className="w-3 h-3" />
+                <span className="truncate max-w-[150px]">{activeDeviceName || 'Este dispositivo'}</span>
+                {!isCurrentDeviceActive && (
+                  <button
+                    type="button"
+                    onClick={transferPlaybackHere}
+                    className="px-1.5 py-0.5 bg-[#1DB954] text-[#0B1F12] font-black uppercase text-[9px] border border-[#1F2937]"
+                  >
+                    Traer aquí
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Cuerpo del Player */}
+            <div className="p-4 sm:p-6 flex flex-col sm:flex-row gap-5 items-center">
+              <div className="w-40 h-40 sm:w-44 sm:h-44 shrink-0 border-2 border-[#1F2937] shadow-[3px_3px_0_0_#2A1E17] bg-[#ECE4D0] overflow-hidden flex items-center justify-center">
+                <CoverArt
+                  src={currentTrack?.coverUrl || currentTrack?.thumbUrl}
+                  alt={currentTrack?.title || 'Portada'}
+                  className="w-full h-full object-cover"
+                  iconClassName="w-14 h-14 text-[#5C4A3D]"
+                />
+              </div>
+
+              <div className="flex-1 min-w-0 w-full flex flex-col justify-between gap-3">
+                <div className="text-center sm:text-left min-w-0">
+                  <div className="flex items-center justify-center sm:justify-start gap-2">
+                    <h2 className="text-xl sm:text-2xl font-black truncate">
+                      {currentTrack?.title || 'Selecciona una pista'}
+                    </h2>
+                    {currentTrack && (
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(currentTrack.id)}
+                        title="Me gusta"
+                        className="p-1 shrink-0"
+                      >
+                        <Heart
+                          className={`w-5 h-5 ${
+                            isFavorite(currentTrack.id)
+                              ? 'fill-rose-500 text-rose-500'
+                              : isDarkRoast
+                              ? 'text-[#D6C5B3]'
+                              : 'text-[#5C4A3D]'
+                          }`}
+                        />
+                      </button>
+                    )}
+                  </div>
+                  <p className={`text-sm font-bold truncate ${isDarkRoast ? 'text-[#F4D06F]' : 'text-[#5C4A3D]'}`}>
+                    {currentTrack?.artist || 'Biblioteca compartida · Proyecto Café'}
+                  </p>
+                  {currentTrack?.album && (
+                    <p className={`text-xs truncate mt-0.5 ${isDarkRoast ? 'text-[#D6C5B3]' : 'text-[#7C6858]'}`}>
+                      {currentTrack.album}
+                    </p>
+                  )}
+                </div>
+
+                {/* Progreso */}
+                <div className="w-full space-y-1">
+                  <div className="relative h-4 flex items-center">
+                    <div className="w-full h-2.5 bg-[#ECE4D0] border-2 border-[#1F2937] overflow-hidden">
+                      <div
+                        className="h-full bg-[#1DB954] transition-all"
+                        style={{ width: `${percent}%` }}
+                      />
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={safeDuration || 100}
+                      step={0.5}
+                      value={Math.min(currentTime, safeDuration || 100)}
+                      disabled={!safeDuration}
+                      onChange={(e) => seekTo(Number(e.target.value))}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      aria-label="Progreso"
+                    />
+                  </div>
+                  <div className="flex justify-between text-[11px] font-mono font-bold tabular-nums opacity-80">
+                    <span>{formatDuration(currentTime)}</span>
+                    <span>{formatDuration(safeDuration)}</span>
+                  </div>
+                </div>
+
+                {/* Controles principales */}
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={toggleShuffle}
+                      title="Aleatorio"
+                      className={`p-2 border-2 border-[#1F2937] transition-colors ${
+                        shuffle
+                          ? 'bg-[#F4D06F] text-[#2A1E17]'
+                          : 'bg-[#FFFDF7] text-[#1F2937] hover:bg-[#ECE4D0]'
+                      }`}
+                    >
+                      <Shuffle className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={prevTrack}
+                      title="Anterior"
+                      className="p-2 bg-[#FFFDF7] text-[#1F2937] border-2 border-[#1F2937] hover:bg-[#ECE4D0]"
+                    >
+                      <SkipBack className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!currentTrack && tracks.length > 0) {
+                          playTrack(tracks[0], tracks);
+                        } else {
+                          togglePlayPause();
+                        }
+                      }}
+                      className="px-4 py-2 bg-[#1DB954] text-[#0B1F12] border-2 border-[#1F2937] shadow-[2px_2px_0_0_#1F2937] font-black flex items-center gap-1.5 hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all"
+                    >
+                      {isBuffering ? (
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      ) : isPlaying ? (
+                        <Pause className="w-5 h-5 fill-current" />
+                      ) : (
+                        <Play className="w-5 h-5 fill-current" />
+                      )}
+                      <span className="text-xs uppercase">{isPlaying ? 'Pausa' : 'Play'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={nextTrack}
+                      title="Siguiente"
+                      className="p-2 bg-[#FFFDF7] text-[#1F2937] border-2 border-[#1F2937] hover:bg-[#ECE4D0]"
+                    >
+                      <SkipForward className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cycleRepeat}
+                      title={`Repetir: ${repeat}`}
+                      className={`p-2 border-2 border-[#1F2937] transition-colors ${
+                        repeat !== 'off'
+                          ? 'bg-[#F4D06F] text-[#2A1E17]'
+                          : 'bg-[#FFFDF7] text-[#1F2937] hover:bg-[#ECE4D0]'
+                      }`}
+                    >
+                      {repeat === 'one' ? <Repeat1 className="w-4 h-4" /> : <Repeat className="w-4 h-4" />}
+                    </button>
+                  </div>
+
+                  {/* Volumen y Cola */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={toggleMute}
+                      className="p-1.5 border-2 border-[#1F2937] bg-[#FFFDF7] text-[#1F2937]"
+                      title="Silenciar"
+                    >
+                      {isMuted || volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                    </button>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.02}
+                      value={isMuted ? 0 : volume}
+                      onChange={(e) => setVolume(Number(e.target.value))}
+                      className="w-20 accent-[#1DB954] cursor-pointer"
+                      aria-label="Volumen"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsQueueOpen(!isQueueOpen)}
+                      className={`px-2.5 py-1.5 border-2 border-[#1F2937] text-xs font-black flex items-center gap-1 ${
+                        isQueueOpen
+                          ? 'bg-[#2A1E17] text-[#F4D06F]'
+                          : 'bg-[#FFFDF7] text-[#1F2937] hover:bg-[#ECE4D0]'
+                      }`}
+                      title="Cola de reproducción"
+                    >
+                      <ListMusic className="w-4 h-4" />
+                      <span>{queue.length}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {playbackError && (
+                  <p className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-300 px-2.5 py-1">
+                    {playbackError}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* EXPLORADOR RÁPIDO MINI */}
+          <div
+            className={`border-2 border-[#1F2937] shadow-[4px_4px_0_0_#2A1E17] p-4 ${
+              isDarkRoast ? 'bg-[#2A1E17]' : 'bg-[#FFFDF7]'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#1DB954]" />
+                <h3 className="text-sm font-black uppercase tracking-wider">Selección Rápida</h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => tracks.length > 0 && playContextShuffled(tracks)}
+                  disabled={tracks.length === 0}
+                  className="px-2.5 py-1 bg-[#F4D06F] text-[#2A1E17] border-2 border-[#1F2937] text-[10px] font-black uppercase hover:bg-[#1DB954] disabled:opacity-50"
+                >
+                  Mezclar todo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => loadCatalog({ force: true })}
+                  title="Recargar catálogo"
+                  className="p-1.5 border-2 border-[#1F2937] bg-[#FFFDF7] text-[#1F2937] hover:bg-[#ECE4D0]"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingCatalog ? 'animate-spin' : ''}`} />
+                </button>
+              </div>
+            </div>
+
+            <div className="relative mb-3">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#7C6858]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar canción, artista o álbum..."
+                className="w-full pl-9 pr-3 py-2 text-sm font-bold border-2 border-[#1F2937] bg-[#FFFDF7] text-[#1F2937]"
+              />
+            </div>
+
+            <div className="max-h-[340px] overflow-y-auto divide-y divide-[#1F2937]/15 border-2 border-[#1F2937]">
+              {loadingCatalog && tracks.length === 0 ? (
+                <div className="py-10 text-center text-xs font-bold flex items-center justify-center gap-2 opacity-75">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Conectando con Personal Media Server...</span>
+                </div>
+              ) : filteredTracks.length === 0 ? (
+                <div className="py-10 text-center text-xs font-bold opacity-75">
+                  No se encontraron pistas. Abre <Link to="/RadioManager" className="underline text-[#15803d]">Hub Completo</Link> para descargar o gestionar música.
+                </div>
+              ) : (
+                filteredTracks.map((track, idx) => {
+                  const isCurrent = currentTrack?.id === track.id;
+                  return (
+                    <button
+                      key={track.id || `${track.title}-${idx}`}
+                      type="button"
+                      onClick={() => playTrack(track, filteredTracks)}
+                      className={`w-full px-3 py-2 flex items-center gap-3 text-left transition-colors ${
+                        isCurrent
+                          ? 'bg-[#1DB954]/25 font-black'
+                          : isDarkRoast
+                          ? 'hover:bg-[#3A2B21]'
+                          : 'hover:bg-[#ECE4D0]'
+                      }`}
+                    >
+                      <div className="w-9 h-9 shrink-0 border border-[#1F2937] bg-[#ECE4D0] overflow-hidden flex items-center justify-center">
+                        <CoverArt src={track.coverUrl || track.thumbUrl} alt={track.title} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-black truncate">{track.title}</div>
+                        <div className={`text-[11px] truncate ${isDarkRoast ? 'text-[#D6C5B3]' : 'text-[#5C4A3D]'}`}>
+                          {track.artist || 'Artista'} {track.album ? `· ${track.album}` : ''}
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-mono opacity-75 shrink-0">
+                        {track.duration ? formatDuration(track.duration) : ''}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {onlineDevices?.length > 1 && (
+              <div className="mt-3 pt-2 border-t border-[#1F2937]/20 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                <span className="uppercase opacity-70">Dispositivos Proyecto Café:</span>
+                {onlineDevices.map((dev) => (
+                  <span
+                    key={dev.device_id}
+                    className={`px-2 py-0.5 border border-[#1F2937] ${
+                      dev.device_name === activeDeviceName ? 'bg-[#1DB954] text-[#0B1F12]' : 'bg-[#ECE4D0] text-[#2A1E17]'
+                    }`}
+                  >
+                    {dev.device_name}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* DERECHA: MENÚ DEL DÍA */}
+        <section className={`lg:col-span-3 ${mobileTab === 'menu' ? 'block' : 'hidden lg:block'}`}>
+          <RadioMenuDelDia todaysLunch={todaysLunch} />
+        </section>
+      </main>
+
+      {/* DRAWER DE COLA REUTILIZADO DEL MUSIC HUB */}
+      <QueueDrawer />
+
+      {/* MODAL INFO */}
+      {showInfoModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-[#FFFDF7] text-[#1F2937] border-2 border-[#1F2937] shadow-[5px_5px_0_0_#2A1E17] p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-black uppercase">Proyecto Café Radio v2</h3>
+              <button
+                type="button"
+                onClick={() => setShowInfoModal(false)}
+                className="p-1 border-2 border-[#1F2937] hover:bg-[#ECE4D0]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs font-bold leading-relaxed text-[#5C4A3D]">
+              Esta radio usa el motor completo de <strong>Music Hub</strong> con el skin único de <strong>Proyecto Café</strong>.
+            </p>
+            <ul className="text-xs font-bold space-y-1.5 list-disc pl-4 text-[#2A1E17]">
+              <li><strong>Versión Mini (/Radio):</strong> Reproductor ágil integrado con Agenda y Menú del Día.</li>
+              <li><strong>Hub Completo (/RadioManager):</strong> Playlists, Favoritos, Soulseek, Letras, Normalización, Dedicatorias, Artistas similares e Importación Spotify.</li>
+              <li><strong>100% Aislada:</strong> Comparte la base de MP3 del Media Server local, pero su base Supabase, dispositivos y reproducciones jamás se cruzan con MarkDown.</li>
+            </ul>
+            <div className="pt-2 flex justify-end gap-2">
+              <Link
+                to="/RadioManager"
+                onClick={() => setShowInfoModal(false)}
+                className="px-3 py-1.5 bg-[#1DB954] text-[#0B1F12] border-2 border-[#1F2937] text-xs font-black uppercase"
+              >
+                Abrir Hub Completo
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowInfoModal(false)}
+                className="px-3 py-1.5 bg-[#2A1E17] text-[#FDF8EE] border-2 border-[#1F2937] text-xs font-black uppercase"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function ProyectoRadio() {
+  return (
+    <MusicPlayerProvider>
+      <MiniRadioContent />
+    </MusicPlayerProvider>
   );
 }
